@@ -1,4 +1,4 @@
-import hashlib
+import ctypes
 import socket
 import pickle
 import time
@@ -7,16 +7,18 @@ import threading
 import protocol
 from peer_details import peer_details as pd
 
-class Server: #TODO: check overall file again
+class Server: #TODO: check overall file again, make sure timestamps are always delta(self.server_time)!!
     SERVER_PORT = 8000
     peers_list: dict[int, pd] = {}
     payload = 0
     id_counter = 0
     sequence_number = 0
     shutdown_event = threading.Event()
+    server_time = 0
 
-    def __init__(self, port: int):
+    def __init__(self, port: int, payload: bytes):
         self.SERVER_PORT = port
+        self.payload = payload
 
     def launch_startup_thread(self):
         startup_thread = threading.Thread(target=self.start_server)
@@ -24,8 +26,8 @@ class Server: #TODO: check overall file again
         return startup_thread
 
     def start_server(self):
-        self.payload = generate_synthetic_payload(protocol.NUM_CHUNKS * protocol.CHUNK_SIZE) #TODO: move this to before server starts, or save it and reuse
         server_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.server_time = ctypes.c_int32(time.time_ns() // 1000000)
         server_socket.bind(('', self.SERVER_PORT))
         server_socket.settimeout(0.5)
         print(f"SERVER: Listening on port {self.SERVER_PORT}. {(time.ctime(time.time()))}")
@@ -118,7 +120,7 @@ class Server: #TODO: check overall file again
                         self.id_counter = self.id_counter + 1
                         new_peer = pd(address[0], address[1], id=self.id_counter)
                         msg = pickle.dumps(new_peer)
-                        header = protocol.pack_header( 1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(msg))
+                        header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(msg), timestamp_delta=self.server_time)
                         for peer in self.peers_list.values():
                             server_socket.sendto((header + msg), peer.address)
 
@@ -134,7 +136,8 @@ class Server: #TODO: check overall file again
                     for peer in self.peers_list.values():
                         if not self.peers_list[peer.id].done:
                             msg = pickle.dumps(self.peers_list[peer_id])
-                            header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(msg))
+                            header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0,
+                                                          len(msg))
                             server_socket.sendto(header + msg, peer.address)
 
                     header = protocol.pack_header(1, protocol.MessageType.COMPLETE_ACK, sequence_number, 0, 0)
@@ -144,33 +147,6 @@ class Server: #TODO: check overall file again
                     bitmap = pickle.loads(message[protocol.HEADER_SIZE:])
                     if peer_id in self.peers_list:
                         self.peers_list[peer_id].latest_bitmap = bitmap
-
-
-def generate_synthetic_payload(size_bytes: int, chunk_size: int = 64, seed: int = 42) -> bytes:  #5 seconds limit of uploading to 4 peers and the 50kbps limit 
-        """
-        Generates a deterministic pseudo-random payload of a specific size.
-        :param size_bytes: Total size of the payload to generate in bytes.
-        :param chunk_size: Size of each generated chunk (default 1KB).
-        :param seed: Integer seed to ensure determinism.
-        """
-        payload = bytearray()
-        generated = 0
-        state = seed
-
-        while generated < size_bytes:
-            hasher = hashlib.sha256(state.to_bytes(32, byteorder='big'))
-            chunk_pool = hasher.digest()  # 123
-
-            while len(chunk_pool) < chunk_size:
-                hasher = hashlib.sha256(chunk_pool)
-                chunk_pool += hasher.digest()
-
-            bytes_to_add = min(chunk_size, size_bytes - generated)
-            payload.extend(chunk_pool[:bytes_to_add])
-            generated += bytes_to_add
-            state += 1
-
-        return bytes(payload)
 
 if __name__ == "__main__":
     server = Server(Server.SERVER_PORT)

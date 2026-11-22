@@ -1,10 +1,12 @@
+import hashlib
+
 import server
 import client
 import time
 
-
 def main():
-    main_server = server.Server(8000)
+    payload = generate_synthetic_payload(size_bytes=1024)
+    main_server = server.Server(8000, payload)
     server_thread = main_server.launch_startup_thread()
 
     clients = [
@@ -30,5 +32,33 @@ def main():
     total_time = end_time - start_time
 
     print(f"All clients finished! Total time taken: {total_time:.4f} seconds.")
+
+def generate_synthetic_payload(size_bytes: int, chunk_size: int = 64,
+                               seed: int = 42) -> bytes:  # 5 seconds limit of uploading to 4 peers and the 50kbps limit
+    """
+    Generates a deterministic pseudo-random payload of a specific size.
+    :param size_bytes: Total size of the payload to generate in bytes.
+    :param chunk_size: Size of each generated chunk (default 1KB).
+    :param seed: Integer seed to ensure determinism.
+    """
+    payload = bytearray()
+    generated = 0
+    state = seed
+
+    while generated < size_bytes:
+        hasher = hashlib.sha256(state.to_bytes(32, byteorder='big'))
+        chunk_pool = hasher.digest()  # 123
+
+        while len(chunk_pool) < chunk_size:
+            hasher = hashlib.sha256(chunk_pool)
+            chunk_pool += hasher.digest()
+
+        bytes_to_add = min(chunk_size, size_bytes - generated)
+        payload.extend(chunk_pool[:bytes_to_add])
+        generated += bytes_to_add
+        state += 1
+
+    return bytes(payload)
+
 if __name__ == "__main__":
     main()

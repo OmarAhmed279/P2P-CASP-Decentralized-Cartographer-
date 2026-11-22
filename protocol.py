@@ -1,3 +1,4 @@
+import ctypes
 import struct
 import time
 from enum import IntEnum
@@ -6,7 +7,7 @@ PROTO_ID = 0x67
 CHUNK_SIZE = 64
 NUM_CHUNKS = 256
 HEADER_SIZE = 12
-HEADER_FORMAT = '!BBHHHI' #TODO: finish header design
+HEADER_FORMAT = '!BBHHHI' #TODO: maybe add flags if needed, if not this should be finished
 
 class MessageType(IntEnum):
     JOIN = 0
@@ -21,16 +22,16 @@ class MessageType(IntEnum):
     LEAVE = 9
     ERROR = 10
 
-def pack_header(version, msg_type, sequence_number, peer_id, payload_length, timestamp = int(time.time()), protocol_id = PROTO_ID ):  # TODO make it pack / unpack not exclusive to headers
+def pack_header(version, msg_type, sequence_number, peer_id, payload_length, timestamp_delta = 0, protocol_id = PROTO_ID):  # TODO make it pack / unpack not exclusive to headers
     version_message_type = (version << 4) + msg_type
-    header_bytes = struct.pack(HEADER_FORMAT, protocol_id, version_message_type, sequence_number, peer_id, payload_length, timestamp)
+    header_bytes = struct.pack(HEADER_FORMAT, protocol_id, version_message_type, sequence_number, peer_id, payload_length, timestamp_delta)
     return header_bytes
 
 def unpack_header(raw_bytes):
-    protocol_id, version_message_type, sequence_number, peer_id, payload_length, timestamp  = struct.unpack_from(HEADER_FORMAT, raw_bytes)  # unpackFROM doesnt give error and unpack according to the format without it needing to match the size
+    protocol_id, version_message_type, sequence_number, peer_id, payload_length, timestamp_delta  = struct.unpack_from(HEADER_FORMAT, raw_bytes)  # unpackFROM doesnt give error and unpack according to the format without it needing to match the size
     version = version_message_type >> 4
     message_type = version_message_type & 0xF  # both are 4 bits so this code to get them out the 8 bit char the share
-    return protocol_id, version, message_type, sequence_number, peer_id, payload_length, timestamp
+    return protocol_id, version, message_type, sequence_number, peer_id, payload_length, timestamp_delta
 
 def pack_packet(
     version,
@@ -58,7 +59,6 @@ def pack_packet(
 
     return header + payload
 
-
 def unpack_packet(raw_bytes):
     """Unpack a complete packet into its header and payload."""
 
@@ -84,12 +84,14 @@ def _validate_chunk_id(chunk: int) -> None:
     if not 0 <= chunk < NUM_CHUNKS:
         raise ValueError("Invalid chunk ID")
 
-
 def has(bm: int, chunk: int) -> bool:
     _validate_chunk_id(chunk)
     return bool((bm >> chunk) & 1)
 
-
 def set_bit(bm: int, chunk: int) -> int:
     _validate_chunk_id(chunk)
     return bm | (1 << chunk)
+
+def delta(srvr_time: ctypes.c_int32) -> ctypes.c_int32:
+    curr_time = ctypes.c_int32(time.time_ns() // 1000000)
+    return ctypes.c_int32(curr_time.value - srvr_time.value)

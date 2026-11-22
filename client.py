@@ -1,3 +1,4 @@
+import ctypes
 import socket
 import pickle
 import threading
@@ -6,7 +7,7 @@ import protocol
 from peer_details import peer_details as pd
 import time
 
-class Client: #TODO: check overall file again
+class Client: #TODO: check overall file again, make sure timestamps are always delta(self.server_time)!!
     def __init__(self, ip: str, port: int):
         self.SERVER_IP = ip
         self.SERVER_PORT = port
@@ -17,6 +18,7 @@ class Client: #TODO: check overall file again
         self.chunks = {}
         self.ping_sent = {}
         self.shutdown_event = threading.Event()
+        self.server_time = ctypes.c_int32(-1)
 
     def launch_startup_thread(self):
         startup_thread = threading.Thread(target=self.start_client)
@@ -26,7 +28,8 @@ class Client: #TODO: check overall file again
     def start_client(self):
         client_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         client_socket.settimeout(0.5)
-        msg = protocol.pack_header(1, protocol.MessageType.JOIN, 0, 999, 0) #client hasn't been assigned an id yet so id = 999
+        msg = protocol.pack_header(1, protocol.MessageType.JOIN, 0, 999,
+                                   0)  #client hasn't been assigned an id yet so id = 999
         client_socket.sendto(msg, (self.SERVER_IP, self.SERVER_PORT))
 
         print(f"CLIENT ID = {self.id}: sent JOIN message to SERVER:({self.SERVER_IP}:{self.SERVER_PORT})! ({time.ctime(time.time())})\n")
@@ -92,13 +95,7 @@ class Client: #TODO: check overall file again
                 # Send chunk request
                 payload = pickle.dumps(chunk_id)
 
-                header = protocol.pack_header(
-                    1,
-                    protocol.MessageType.CHUNK_REQ,
-                    0,
-                    self.id,
-                    len(payload)
-                )
+                header = protocol.pack_header(1, protocol.MessageType.CHUNK_REQ, 0, self.id, len(payload))
 
                 client_socket.sendto(
                     header + payload,
@@ -124,7 +121,7 @@ class Client: #TODO: check overall file again
             targets = [p.address for p in list(self.peers_list.values()) if p.id != self.id]
             targets.append(server_addr)
             msg = pickle.dumps(self.bitmap)
-            head = protocol.pack_header(1, protocol.MessageType.CHUNK_BITMAP, 0, self.id, len(msg), int(time.time()))
+            head = protocol.pack_header(1, protocol.MessageType.CHUNK_BITMAP, 0, self.id, len(msg), protocol.delta(self.server_time))
             for addr in targets:
                 client_socket.sendto(head + msg, addr)
             if self.shutdown_event.wait(0.5):
@@ -145,7 +142,7 @@ class Client: #TODO: check overall file again
                         self.peers_list[peer_id].latest_bitmap = pickle.loads(msg[protocol.HEADER_SIZE:])
 
                 case protocol.MessageType.PEER_HEARTBEAT:
-                    header = protocol.pack_header(1, protocol.MessageType.HEARTBEAT_ACK, 0, self.id, 0, int(time.time()))
+                    header = protocol.pack_header(1, protocol.MessageType.HEARTBEAT_ACK, 0, self.id, 0, protocol.delta(self.server_time))
                     client_socket.sendto(header, address)
                     print(f"CLIENT ID = {self.id}: received a HEARTBEAT from {peer_id}! ({time.ctime(time.time())})\n")
 
@@ -160,7 +157,8 @@ class Client: #TODO: check overall file again
 
                         if self.bitmap.bit_count() == protocol.NUM_CHUNKS:
                             print(f"CLIENT ID = {self.id}: MAP completed! ({time.ctime(time.time())})\n")
-                            header = protocol.pack_header(1, protocol.MessageType.MAP_COMPLETE, sequence_number, self.id, 0)
+                            header = protocol.pack_header(1, protocol.MessageType.MAP_COMPLETE, sequence_number,
+                                                          self.id, 0)
                             client_socket.sendto(header, (self.SERVER_IP, self.SERVER_PORT))
 
                 case protocol.MessageType.PEER_LIST:
@@ -182,7 +180,8 @@ class Client: #TODO: check overall file again
                     if protocol.has(self.bitmap, chunk_id):
                         chunk = self.chunks[chunk_id]
                         payload = pickle.dumps((chunk_id, chunk))
-                        header = protocol.pack_header(1, protocol.MessageType.CHUNK_DATA, sequence_number, self.id, len(payload))
+                        header = protocol.pack_header(1, protocol.MessageType.CHUNK_DATA, sequence_number, self.id,
+                                                      len(payload))
                         client_socket.sendto(header + payload, address)
                     print(f"CLIENT ID = {self.id}: received a REQUEST from {peer_id} for CHUNK: {chunk_id}! ({time.ctime(time.time())})\n")
 
