@@ -94,7 +94,7 @@ class Server: #TODO: check overall file again, make sure timestamps are always d
             peer, chunk = target
             start = chunk * protocol.CHUNK_SIZE
             msg = pickle.dumps((chunk, self.payload[start:start + protocol.CHUNK_SIZE]))
-            header = protocol.pack_header(1, protocol.MessageType.CHUNK_DATA, 0, 0, len(msg))
+            header = protocol.pack_header(1, protocol.MessageType.CHUNK_DATA, 0, 0, len(msg), timestamp_delta= protocol.delta(self.server_time))
             server_socket.sendto(header + msg, peer.address)
             sent_chunks[peer.id].append(chunk)
             print(f"SERVER: sent chunk {chunk} to poorest client {peer.id}")
@@ -136,11 +136,10 @@ class Server: #TODO: check overall file again, make sure timestamps are always d
                     for peer in self.peers_list.values():
                         if not self.peers_list[peer.id].done:
                             msg = pickle.dumps(self.peers_list[peer_id])
-                            header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0,
-                                                          len(msg))
+                            header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(msg), timestamp_delta= protocol.delta(self.server_time))
                             server_socket.sendto(header + msg, peer.address)
 
-                    header = protocol.pack_header(1, protocol.MessageType.COMPLETE_ACK, sequence_number, 0, 0)
+                    header = protocol.pack_header(1, protocol.MessageType.COMPLETE_ACK, sequence_number, 0, 0, timestamp_delta= protocol.delta(self.server_time))
                     server_socket.sendto(header, address)
                     
                 case protocol.MessageType.CHUNK_BITMAP:
