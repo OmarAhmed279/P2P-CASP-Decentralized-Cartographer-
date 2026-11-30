@@ -20,6 +20,10 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         self.ping_sent = {}
         self.shutdown_event = threading.Event()
         self.server_time = ctypes.c_int32(-1)
+        self.chunks_req = {}
+        self.last_heard = {}
+        self.RTT_WAIT :int =2
+
 
     def launch_startup_thread(self):
         startup_thread = threading.Thread(target=self.start_client)
@@ -32,13 +36,14 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         msg = protocol.pack_header(1, protocol.MessageType.JOIN, 0, 999, 0, timestamp_delta= protocol.delta(self.server_time))  #client hasn't been assigned an id yet so id = 999
         client_socket.sendto(msg, (self.SERVER_IP, self.SERVER_PORT))
 
+        #TODO for ABDO: JOIN is only sent once 
         print(f"CLIENT ID = {self.id}: sent JOIN message to SERVER:({self.SERVER_IP}:{self.SERVER_PORT})! ({time.ctime(time.time())})\n")
 
         while True:
             try:
                 msg, address = client_socket.recvfrom(1200)
             except socket.timeout:
-                continue
+                break
             print(f"CLIENT ID = {self.id}: received a message from SERVER! ({time.ctime(time.time())})\n")
 
             protocol_id, version, message_type, sequence_number, peer_id, payload_length, timestamp = protocol.unpack_header(msg)
@@ -68,11 +73,12 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         print(f"CLIENT ID = {self.id} ID = {self.id}: Shutting down, I am finished! ({time.ctime(time.time())})\n")
 
     def request(self, client_socket):
-        while True:
+        while True:             # doneTODO for ABDO : this one just for loops nonstop and it will "flood" and req all chunks again and again
             if self.shutdown_event.wait(timeout=0.01):
                 break
             for chunk_id in list(self.remaining_chunks): #TODO: only iterate on the remaining chunks
-
+                if time.perf_counter() - self.chunks_req[chunk_id] <0.5 or len(self.chunks_req) >4:
+                    continue
                 # Find peers that have this chunk
                 available_peers = [
                     peer for peer in self.rtt_list
@@ -92,23 +98,29 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 payload = pickle.dumps(chunk_id)
 
                 header = protocol.pack_header(1, protocol.MessageType.CHUNK_REQ, 0, self.id, len(payload), timestamp_delta= protocol.delta(self.server_time))
-
+                
+                
                 client_socket.sendto(
                     header + payload,
                     selected_peer.address
                 )
-
+                self.chunks_req[chunk_id] = time.perf_counter()
+                
+                
                 print(f"CLIENT ID = {self.id}: sent a REQUEST to {selected_peer.id} for {chunk_id}! ({time.ctime(time.time())})\n")
 
     def rtt_measurement(self, client_socket):
         while not self.shutdown_event.is_set():
-            others = [p for p in list(self.peers_list.values()) if p.id != self.id]
-            self.rtt_list = sorted(others, key=lambda p: p.latest_rtt)[:4]
+            others = [p for p in list(self.peers_list.values()) if p.id != self.id ]
+            now =time.perf_counter()
+            alive = [p for p in others if  ( now -self.last_heard.get(p.id , now))  <self.RTT_WAIT *3]
+            self.rtt_list = sorted(alive, key=lambda p: p.latest_rtt)[:4]
             for peer in others:
+
                 self.ping_sent[peer.id] = time.perf_counter()
                 head = protocol.pack_header(1, protocol.MessageType.PEER_HEARTBEAT, 0, self.id, 0, timestamp_delta= protocol.delta(self.server_time))
                 client_socket.sendto(head, peer.address)
-            if self.shutdown_event.wait(2):  # was 10
+            if self.shutdown_event.wait(self.RTT_WAIT):  # was 10
                 break
 
     def bitmap_adv(self, client_socket):
@@ -149,8 +161,8 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         self.chunks[chunk_id] = chunk
                         self.bitmap = protocol.set_bit(self.bitmap, chunk_id)
                         self.remaining_chunks.discard(chunk_id)
-
-                        print(f"CLIENT ID = {self.id}: Received CHUNK: {chunk_id} from {peer_id if peer_id != 0 else "SERVER"}! ({time.ctime(time.time())})\n")
+                        self.chunks_req.pop(chunk_id)
+                        print(f"CLIENT ID = {self.id}: Received CHUNK: {chunk_id} from {peer_id if peer_id != 0 else 'SERVER'}! ({time.ctime(time.time())})\n")
 
                         if self.bitmap.bit_count() == protocol.NUM_CHUNKS:
                             print(f"CLIENT ID = {self.id}: MAP completed! ({time.ctime(time.time())})\n")
@@ -183,7 +195,8 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 case protocol.MessageType.HEARTBEAT_ACK:
                     sent = self.ping_sent.get(peer_id)
                     if sent is not None and peer_id in self.peers_list:
-                        self.peers_list[peer_id].latest_rtt = time.perf_counter() - sent
+                        self.peers_list[peer_id].latest_rtt = time.perf_counter() - sent # TODO for ABDO if the client doesnt reply the value wont change 
+                        last_heard[peer_id] = time.perf_counter()
 
 if __name__ == "__main__":
     client = Client('127.0.0.1', 8000)
