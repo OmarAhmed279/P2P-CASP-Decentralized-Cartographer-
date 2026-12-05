@@ -22,9 +22,9 @@ class MessageType(IntEnum):
     LEAVE = 9
     ERROR = 10
 
-def pack_header(version, msg_type, sequence_number, peer_id, payload_length, timestamp_delta = 0, protocol_id = PROTO_ID):  # TODO make it pack / unpack not exclusive to headers
+def pack_header(version, msg_type, sequence_number, peer_id, payload_length, timestamp_delta: ctypes.c_int32, protocol_id = PROTO_ID):  # TODO make it pack / unpack not exclusive to headers
     version_message_type = (version << 4) + msg_type
-    header_bytes = struct.pack(HEADER_FORMAT, protocol_id, version_message_type, sequence_number, peer_id, payload_length, timestamp_delta)
+    header_bytes = struct.pack(HEADER_FORMAT, protocol_id, version_message_type, sequence_number, peer_id, payload_length, timestamp_delta.value)
     return header_bytes
 
 def unpack_header(raw_bytes):

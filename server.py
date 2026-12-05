@@ -39,66 +39,73 @@ class Server: #TODO: check overall file again, make sure timestamps are always d
         seeding_thread.join()
         server_socket.close()
 
-    def seedloop(self, server_socket): #TODO: calculate upload speed and update it automatically
+    def seedloop(self, server_socket): #95 chunks per second is 64 bytes * 95 * 8 bits / 1000 = 48.64 kilobits
         sent_chunks = defaultdict(list)
         active_peers = []
+        chunks_sent = 0
 
-        while not self.shutdown_event.wait(0.01024):
-            iteration_time = time.time_ns()
-            peers = list(self.peers_list.values())
+        while not self.shutdown_event:
+            if chunks_sent == 95:
+                print("SERVER: sent 95 chunks! sleeping for a second.")
+                chunks_sent = 0
+                time.sleep(1)
+            else:
+                iteration_time = time.time_ns()
+                peers = list(self.peers_list.values())
 
-            if len(self.peers_list) > 0:
-                active_peers = [peer for peer in peers if peer.done == False]
+                if len(self.peers_list) > 0:
+                    active_peers = [peer for peer in peers if peer.done == False]
 
-            if len(self.peers_list) > 0 and not active_peers:
-                print("SERVER: All clients finished! Shutting down server...")
-                self.shutdown_event.set()
-                break
-
-            if not active_peers:
-                continue
-
-            active_ids = [peer.id for peer in active_peers]
-            print(f"SERVER: current ACTIVE PEERS: {active_ids}")
-
-            poorest_client = min(
-                active_peers,
-                key=lambda peer: peer.latest_bitmap.bit_count()
-            )
-
-            bit_counts = Counter()
-
-            for peer in peers:
-                for pos in range(protocol.NUM_CHUNKS):
-                    if (peer.latest_bitmap >> pos) & 1:
-                        bit_counts[pos] += 1
-
-            sorted_chunks = [chunk for chunk in sorted(range(protocol.NUM_CHUNKS), key=lambda x: bit_counts[x]) if chunk not in sent_chunks[poorest_client.id]]
-
-            if not sorted_chunks:
-                sent_chunks[poorest_client.id].clear()
-                continue
-
-            target = None
-            for peer in sorted(active_peers, key=lambda p: p.latest_bitmap.bit_count()):
-                for chunk in sorted_chunks:
-                    if not (peer.latest_bitmap >> chunk) & 1 and chunk not in sent_chunks[peer.id]:
-                        target = (peer, chunk)
-                        break
-                if target:
+                if len(self.peers_list) > 0 and not active_peers:
+                    print("SERVER: All clients finished! Shutting down server...")
+                    self.shutdown_event.set()
                     break
 
-            if target is None:
-                continue
+                if not active_peers:
+                    continue
 
-            peer, chunk = target
-            start = chunk * protocol.CHUNK_SIZE
-            msg = pickle.dumps((chunk, self.payload[start:start + protocol.CHUNK_SIZE]))
-            header = protocol.pack_header(1, protocol.MessageType.CHUNK_DATA, 0, 0, len(msg), timestamp_delta= protocol.delta(self.server_time))
-            server_socket.sendto(header + msg, peer.address)
-            sent_chunks[peer.id].append(chunk)
-            print(f"SERVER: sent chunk {chunk} to poorest client {peer.id}")
-            print(f"{time.time_ns() - iteration_time} milliseconds elapsed")
+                active_ids = [peer.id for peer in active_peers]
+                print(f"SERVER: current ACTIVE PEERS: {active_ids}")
+
+                poorest_client = min(
+                    active_peers,
+                    key=lambda peer: peer.latest_bitmap.bit_count()
+                )
+
+                bit_counts = Counter()
+
+                for peer in peers:
+                    for pos in range(protocol.NUM_CHUNKS):
+                        if (peer.latest_bitmap >> pos) & 1:
+                            bit_counts[pos] += 1
+
+                sorted_chunks = [chunk for chunk in sorted(range(protocol.NUM_CHUNKS), key=lambda x: bit_counts[x]) if chunk not in sent_chunks[poorest_client.id]]
+
+                if not sorted_chunks:
+                    sent_chunks[poorest_client.id].clear()
+                    continue
+
+                target = None
+                for peer in sorted(active_peers, key=lambda p: p.latest_bitmap.bit_count()):
+                    for chunk in sorted_chunks:
+                        if not (peer.latest_bitmap >> chunk) & 1 and chunk not in sent_chunks[peer.id]:
+                            target = (peer, chunk)
+                            break
+                    if target:
+                        break
+
+                if target is None:
+                    continue
+
+                peer, chunk = target
+                start = chunk * protocol.CHUNK_SIZE
+                msg = pickle.dumps((chunk, self.payload[start:start + protocol.CHUNK_SIZE]))
+                header = protocol.pack_header(1, protocol.MessageType.CHUNK_DATA, 0, 0, len(msg), timestamp_delta= protocol.delta(self.server_time))
+                server_socket.sendto(header + msg, peer.address)
+                sent_chunks[peer.id].append(chunk)
+                print(f"SERVER: sent chunk {chunk} to poorest client {peer.id}")
+                print(f"{time.time_ns() - iteration_time} milliseconds elapsed")
+                chunks_sent += 1
 
     def mainloop(self, server_socket):
         while not self.shutdown_event.is_set():

@@ -5,7 +5,7 @@ import client
 import time
 
 def main():
-    payload = generate_synthetic_payload(size_bytes=1024)
+    payload = generate_synthetic_payload(size_bytes=16384) #64*64 grid, each cell is (r,g,b,a), each color needs 2^8 bits, so each cell is 32 bits or 4 bytes, 64*64 cells * 4 bytes = 16,384 bytes
     main_server = server.Server(8000, payload)
     server_thread = main_server.launch_startup_thread()
 
