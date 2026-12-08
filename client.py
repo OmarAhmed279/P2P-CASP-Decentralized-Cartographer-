@@ -77,8 +77,11 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
             if self.shutdown_event.wait(timeout=0.01):
                 break
             for chunk_id in list(self.remaining_chunks): #TODO: only iterate on the remaining chunks
-                if time.perf_counter() - self.chunks_req[chunk_id] <0.5 or len(self.chunks_req) >4:
+                if  len(self.chunks_req) > 4:
                     continue
+                if chunk_id in self.chunks_req.keys():
+                    if time.perf_counter() - self.chunks_req[chunk_id] < 0.5:
+                        continue
                 # Find peers that have this chunk
                 available_peers = [
                     peer for peer in self.rtt_list
@@ -98,15 +101,15 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 payload = pickle.dumps(chunk_id)
 
                 header = protocol.pack_header(1, protocol.MessageType.CHUNK_REQ, 0, self.id, len(payload), timestamp_delta= protocol.delta(self.server_time))
-                
-                
+
+
                 client_socket.sendto(
                     header + payload,
                     selected_peer.address
                 )
                 self.chunks_req[chunk_id] = time.perf_counter()
-                
-                
+
+
                 print(f"CLIENT ID = {self.id}: sent a REQUEST to {selected_peer.id} for {chunk_id}! ({time.ctime(time.time())})\n")
 
     def rtt_measurement(self, client_socket):
@@ -161,7 +164,8 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         self.chunks[chunk_id] = chunk
                         self.bitmap = protocol.set_bit(self.bitmap, chunk_id)
                         self.remaining_chunks.discard(chunk_id)
-                        self.chunks_req.pop(chunk_id)
+                        if chunk_id in self.chunks_req.keys():
+                            self.chunks_req.pop(chunk_id)
                         print(f"CLIENT ID = {self.id}: Received CHUNK: {chunk_id} from {peer_id if peer_id != 0 else 'SERVER'}! ({time.ctime(time.time())})\n")
 
                         if self.bitmap.bit_count() == protocol.NUM_CHUNKS:

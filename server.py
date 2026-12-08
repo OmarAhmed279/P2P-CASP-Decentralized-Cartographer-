@@ -44,7 +44,7 @@ class Server: #TODO: check overall file again, make sure timestamps are always d
         active_peers = []
         chunks_sent = 0
 
-        while not self.shutdown_event:
+        while not self.shutdown_event.is_set():
             if chunks_sent == 95:
                 print("SERVER: sent 95 chunks! sleeping for a second.")
                 chunks_sent = 0
@@ -62,6 +62,7 @@ class Server: #TODO: check overall file again, make sure timestamps are always d
                     break
 
                 if not active_peers:
+                    time.sleep(1)
                     continue
 
                 active_ids = [peer.id for peer in active_peers]
