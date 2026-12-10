@@ -2,12 +2,13 @@ import ctypes
 import socket
 import pickle
 import time
+import hmac
 from collections import Counter, defaultdict
 import threading
 import protocol
 from peer_details import peer_details as pd
 
-class Server: #TODO: check overall file again, make sure timestamps are always delta(self.server_time)!!
+class Server:
     SERVER_PORT = 8000
     peers_list: dict[int, pd] = {}
     payload = 0
@@ -16,9 +17,14 @@ class Server: #TODO: check overall file again, make sure timestamps are always d
     shutdown_event = threading.Event()
     server_time = 0
 
-    def __init__(self, port: int, payload: bytes):
+    def __init__(self, port: int, payload: bytes, manifest: str):
         self.SERVER_PORT = port
         self.payload = payload
+        self.manifest = manifest
+
+    def verify_client_manifest(self, client_manifest_hex: str):
+        is_valid = hmac.compare_digest(self.manifest, client_manifest_hex)
+        return is_valid
 
     def launch_startup_thread(self):
         startup_thread = threading.Thread(target=self.start_server)
@@ -139,16 +145,22 @@ class Server: #TODO: check overall file again, make sure timestamps are always d
                         print("SERVER: peers list was sent!")
                         
                 case protocol.MessageType.MAP_COMPLETE:
-                    print(f"SERVER: Client {peer_id} has completed the map!") #TODO: verify that map is actually done
-                    self.peers_list[peer_id].done = True
-                    for peer in self.peers_list.values():
-                        if not self.peers_list[peer.id].done:
-                            msg = pickle.dumps(self.peers_list[peer_id])
-                            header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(msg), timestamp_delta= protocol.delta(self.server_time))
-                            server_socket.sendto(header + msg, peer.address)
+                    manifest = pickle.loads(message[protocol.HEADER_SIZE:])
+                    is_valid = self.verify_client_manifest(manifest)
+                    if is_valid:
+                        payload = pickle.dumps(is_valid)
+                        print(f"SERVER: Client {peer_id} has completed the map!")
+                        self.peers_list[peer_id].done = True
+                        for peer in self.peers_list.values():
+                            if not self.peers_list[peer.id].done:
+                                msg = pickle.dumps(self.peers_list[peer_id])
+                                header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(msg), timestamp_delta= protocol.delta(self.server_time))
+                                server_socket.sendto(header + msg, peer.address)
+                    else:
+                        payload = pickle.dumps(is_valid)
 
                     header = protocol.pack_header(1, protocol.MessageType.COMPLETE_ACK, sequence_number, 0, 0, timestamp_delta= protocol.delta(self.server_time))
-                    server_socket.sendto(header, address)
+                    server_socket.sendto(header + payload, address)
                     
                 case protocol.MessageType.CHUNK_BITMAP:
                     bitmap = pickle.loads(message[protocol.HEADER_SIZE:])

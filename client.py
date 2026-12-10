@@ -2,6 +2,7 @@ import ctypes
 import socket
 import pickle
 import threading
+import hashlib
 
 import protocol
 from peer_details import peer_details as pd
@@ -24,6 +25,16 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         self.last_heard = {}
         self.RTT_WAIT :int =2
 
+    def compute_manifest_hash(self):
+        missing = [i for i in range(protocol.NUM_CHUNKS) if i not in self.chunks]
+        if missing:
+            raise ValueError(f"Missing chunks: {missing[:10]} (total missing: {len(missing)})")
+
+        combined_digests = b"".join(
+            hashlib.sha256(self.chunks[i]).digest()
+            for i in range(protocol.NUM_CHUNKS)
+        )
+        return hashlib.sha256(combined_digests).hexdigest()
 
     def launch_startup_thread(self):
         startup_thread = threading.Thread(target=self.start_client)
@@ -171,7 +182,8 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         if self.bitmap.bit_count() == protocol.NUM_CHUNKS:
                             print(f"CLIENT ID = {self.id}: MAP completed! ({time.ctime(time.time())})\n")
                             header = protocol.pack_header(1, protocol.MessageType.MAP_COMPLETE, sequence_number, self.id, 0, timestamp_delta= protocol.delta(self.server_time))
-                            client_socket.sendto(header, (self.SERVER_IP, self.SERVER_PORT))
+                            payload = pickle.dumps(self.compute_manifest_hash())
+                            client_socket.sendto((header + payload), (self.SERVER_IP, self.SERVER_PORT))
 
                 case protocol.MessageType.PEER_LIST:
                     peer = pickle.loads(msg[protocol.HEADER_SIZE:])
@@ -184,8 +196,14 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         print(f"CLIENT ID = {self.id}: received a new PEER from SERVER! ({time.ctime(time.time())})\n")
 
                 case protocol.MessageType.COMPLETE_ACK:
-                    print(f"CLIENT ID = {self.id}: SERVER acknowledged MAP completion! ({time.ctime(time.time())})\n")
-                    self.shutdown_event.set()
+                    is_valid = pickle.loads(msg[protocol.HEADER_SIZE:])
+                    if is_valid:
+                        print(f"CLIENT ID = {self.id}: SERVER acknowledged MAP completion with a YES, QUITTING! ({time.ctime(time.time())})\n")
+                        self.shutdown_event.set()
+                    else:
+                        print(f"CLIENT ID = {self.id}: SERVER acknowledged MAP completion with a NO, RESTARTING! ({time.ctime(time.time())})\n")
+                        self.chunks.clear()
+                        self.remaining_chunks = set(range(protocol.NUM_CHUNKS))
                 
                 case protocol.MessageType.CHUNK_REQ:
                     chunk_id = pickle.loads(msg[protocol.HEADER_SIZE:])
@@ -201,6 +219,8 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                     if sent is not None and peer_id in self.peers_list:
                         self.peers_list[peer_id].latest_rtt = time.perf_counter() - sent # TODO for ABDO if the client doesnt reply the value wont change 
                         self.last_heard[peer_id] = time.perf_counter()
+
+
 
 if __name__ == "__main__":
     client = Client('127.0.0.1', 8000)
