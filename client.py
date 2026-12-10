@@ -218,9 +218,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                     sent = self.ping_sent.get(peer_id)
                     if sent is not None and peer_id in self.peers_list:
                         self.peers_list[peer_id].latest_rtt = time.perf_counter() - sent # TODO for ABDO if the client doesnt reply the value wont change 
-                        self.last_heard[peer_id] = time.perf_counter()
-
-
+                        last_heard[peer_id] = time.perf_counter()
 
 if __name__ == "__main__":
     client = Client('127.0.0.1', 8000)
