@@ -5,8 +5,8 @@ import client
 import time
 
 def main():
-    payload = generate_synthetic_payload(size_bytes=1024)
-    main_server = server.Server(8000, payload)
+    payload, manifest = generate_synthetic_payload(size_bytes=16384) #64*64 grid, each cell is (r,g,b,a), each color needs 2^8 bits, so each cell is 32 bits or 4 bytes, 64*64 cells * 4 bytes = 16,384 bytes
+    main_server = server.Server(8000, payload, manifest)
     server_thread = main_server.launch_startup_thread()
 
     clients = [
@@ -33,21 +33,20 @@ def main():
 
     print(f"All clients finished! Total time taken: {total_time:.4f} seconds.")
 
-def generate_synthetic_payload(size_bytes: int, chunk_size: int = 64,
-                               seed: int = 42) -> bytes:  # 5 seconds limit of uploading to 4 peers and the 50kbps limit
+def generate_synthetic_payload(
+    size_bytes: int,
+    chunk_size: int = 64,
+    seed: int = 42) -> tuple[bytes, str]:
     """
-    Generates a deterministic pseudo-random payload of a specific size.
-    :param size_bytes: Total size of the payload to generate in bytes.
-    :param chunk_size: Size of each generated chunk (default 1KB).
-    :param seed: Integer seed to ensure determinism.
+    Generates a deterministic pseudo-random payload and its SHA-256 manifest hash.
     """
     payload = bytearray()
     generated = 0
     state = seed
 
     while generated < size_bytes:
-        hasher = hashlib.sha256(state.to_bytes(32, byteorder='big'))
-        chunk_pool = hasher.digest()  # 123
+        hasher = hashlib.sha256(state.to_bytes(32, byteorder="big"))
+        chunk_pool = hasher.digest()
 
         while len(chunk_pool) < chunk_size:
             hasher = hashlib.sha256(chunk_pool)
@@ -58,7 +57,18 @@ def generate_synthetic_payload(size_bytes: int, chunk_size: int = 64,
         generated += bytes_to_add
         state += 1
 
-    return bytes(payload)
+    payload_bytes = bytes(payload)
+    num_chunks = (len(payload_bytes) + chunk_size - 1) // chunk_size
+
+    combined_digests = b"".join(
+        hashlib.sha256(
+            payload_bytes[i * chunk_size : (i + 1) * chunk_size]
+        ).digest()
+        for i in range(num_chunks)
+    )
+    manifest_hash = hashlib.sha256(combined_digests).hexdigest()
+
+    return payload_bytes, manifest_hash
 
 if __name__ == "__main__":
     main()

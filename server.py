@@ -2,12 +2,13 @@ import ctypes
 import socket
 import pickle
 import time
+import hmac
 from collections import Counter, defaultdict
 import threading
 import protocol
 from peer_details import peer_details as pd
 
-class Server: #TODO: check overall file again, make sure timestamps are always delta(self.server_time)!!
+class Server:
     SERVER_PORT = 8000
     peers_list: dict[int, pd] = {}
     payload = 0
@@ -16,9 +17,14 @@ class Server: #TODO: check overall file again, make sure timestamps are always d
     shutdown_event = threading.Event()
     server_time = 0
 
-    def __init__(self, port: int, payload: bytes):
+    def __init__(self, port: int, payload: bytes, manifest: str):
         self.SERVER_PORT = port
         self.payload = payload
+        self.manifest = manifest
+
+    def verify_client_manifest(self, client_manifest_hex: str):
+        is_valid = hmac.compare_digest(self.manifest, client_manifest_hex)
+        return is_valid
 
     def launch_startup_thread(self):
         startup_thread = threading.Thread(target=self.start_server)
@@ -39,66 +45,74 @@ class Server: #TODO: check overall file again, make sure timestamps are always d
         seeding_thread.join()
         server_socket.close()
 
-    def seedloop(self, server_socket): #TODO: calculate upload speed and update it automatically
+    def seedloop(self, server_socket): #95 chunks per second is 64 bytes * 95 * 8 bits / 1000 = 48.64 kilobits
         sent_chunks = defaultdict(list)
         active_peers = []
+        chunks_sent = 0
 
-        while not self.shutdown_event.wait(0.01024):
-            iteration_time = time.time_ns()
-            peers = list(self.peers_list.values())
+        while not self.shutdown_event.is_set():
+            if chunks_sent == 95:
+                print("SERVER: sent 95 chunks! sleeping for a second.")
+                chunks_sent = 0
+                time.sleep(1)
+            else:
+                iteration_time = time.time_ns()
+                peers = list(self.peers_list.values())
 
-            if len(self.peers_list) > 0:
-                active_peers = [peer for peer in peers if peer.done == False]
+                if len(self.peers_list) > 0:
+                    active_peers = [peer for peer in peers if peer.done == False]
 
-            if len(self.peers_list) > 0 and not active_peers:
-                print("SERVER: All clients finished! Shutting down server...")
-                self.shutdown_event.set()
-                break
-
-            if not active_peers:
-                continue
-
-            active_ids = [peer.id for peer in active_peers]
-            print(f"SERVER: current ACTIVE PEERS: {active_ids}")
-
-            poorest_client = min(
-                active_peers,
-                key=lambda peer: peer.latest_bitmap.bit_count()
-            )
-
-            bit_counts = Counter()
-
-            for peer in peers:
-                for pos in range(protocol.NUM_CHUNKS):
-                    if (peer.latest_bitmap >> pos) & 1:
-                        bit_counts[pos] += 1
-
-            sorted_chunks = [chunk for chunk in sorted(range(protocol.NUM_CHUNKS), key=lambda x: bit_counts[x]) if chunk not in sent_chunks[poorest_client.id]]
-
-            if not sorted_chunks:
-                sent_chunks[poorest_client.id].clear()
-                continue
-
-            target = None
-            for peer in sorted(active_peers, key=lambda p: p.latest_bitmap.bit_count()):
-                for chunk in sorted_chunks:
-                    if not (peer.latest_bitmap >> chunk) & 1 and chunk not in sent_chunks[peer.id]:
-                        target = (peer, chunk)
-                        break
-                if target:
+                if len(self.peers_list) > 0 and not active_peers:
+                    print("SERVER: All clients finished! Shutting down server...")
+                    self.shutdown_event.set()
                     break
 
-            if target is None:
-                continue
+                if not active_peers:
+                    time.sleep(1)
+                    continue
 
-            peer, chunk = target
-            start = chunk * protocol.CHUNK_SIZE
-            msg = pickle.dumps((chunk, self.payload[start:start + protocol.CHUNK_SIZE]))
-            header = protocol.pack_header(1, protocol.MessageType.CHUNK_DATA, 0, 0, len(msg), timestamp_delta= protocol.delta(self.server_time))
-            server_socket.sendto(header + msg, peer.address)
-            sent_chunks[peer.id].append(chunk)
-            print(f"SERVER: sent chunk {chunk} to poorest client {peer.id}")
-            print(f"{time.time_ns() - iteration_time} milliseconds elapsed")
+                active_ids = [peer.id for peer in active_peers]
+                print(f"SERVER: current ACTIVE PEERS: {active_ids}")
+
+                poorest_client = min(
+                    active_peers,
+                    key=lambda peer: peer.latest_bitmap.bit_count()
+                )
+
+                bit_counts = Counter()
+
+                for peer in peers:
+                    for pos in range(protocol.NUM_CHUNKS):
+                        if (peer.latest_bitmap >> pos) & 1:
+                            bit_counts[pos] += 1
+
+                sorted_chunks = [chunk for chunk in sorted(range(protocol.NUM_CHUNKS), key=lambda x: bit_counts[x]) if chunk not in sent_chunks[poorest_client.id]]
+
+                if not sorted_chunks:
+                    sent_chunks[poorest_client.id].clear()
+                    continue
+
+                target = None
+                for peer in sorted(active_peers, key=lambda p: p.latest_bitmap.bit_count()):
+                    for chunk in sorted_chunks:
+                        if not (peer.latest_bitmap >> chunk) & 1 and chunk not in sent_chunks[peer.id]:
+                            target = (peer, chunk)
+                            break
+                    if target:
+                        break
+
+                if target is None:
+                    continue
+
+                peer, chunk = target
+                start = chunk * protocol.CHUNK_SIZE
+                msg = pickle.dumps((chunk, self.payload[start:start + protocol.CHUNK_SIZE]))
+                header = protocol.pack_header(1, protocol.MessageType.CHUNK_DATA, 0, 0, len(msg), timestamp_delta= protocol.delta(self.server_time))
+                server_socket.sendto(header + msg, peer.address)
+                sent_chunks[peer.id].append(chunk)
+                print(f"SERVER: sent chunk {chunk} to poorest client {peer.id}")
+                print(f"{time.time_ns() - iteration_time} milliseconds elapsed")
+                chunks_sent += 1
 
     def mainloop(self, server_socket):
         while not self.shutdown_event.is_set():
@@ -131,16 +145,22 @@ class Server: #TODO: check overall file again, make sure timestamps are always d
                         print("SERVER: peers list was sent!")
                         
                 case protocol.MessageType.MAP_COMPLETE:
-                    print(f"SERVER: Client {peer_id} has completed the map!") #TODO: verify that map is actually done
-                    self.peers_list[peer_id].done = True
-                    for peer in self.peers_list.values():
-                        if not self.peers_list[peer.id].done:
-                            msg = pickle.dumps(self.peers_list[peer_id])
-                            header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(msg), timestamp_delta= protocol.delta(self.server_time))
-                            server_socket.sendto(header + msg, peer.address)
+                    manifest = pickle.loads(message[protocol.HEADER_SIZE:])
+                    is_valid = self.verify_client_manifest(manifest)
+                    if is_valid:
+                        payload = pickle.dumps(is_valid)
+                        print(f"SERVER: Client {peer_id} has completed the map!")
+                        self.peers_list[peer_id].done = True
+                        for peer in self.peers_list.values():
+                            if not self.peers_list[peer.id].done:
+                                msg = pickle.dumps(self.peers_list[peer_id])
+                                header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(msg), timestamp_delta= protocol.delta(self.server_time))
+                                server_socket.sendto(header + msg, peer.address)
+                    else:
+                        payload = pickle.dumps(is_valid)
 
                     header = protocol.pack_header(1, protocol.MessageType.COMPLETE_ACK, sequence_number, 0, 0, timestamp_delta= protocol.delta(self.server_time))
-                    server_socket.sendto(header, address)
+                    server_socket.sendto(header + payload, address)
                     
                 case protocol.MessageType.CHUNK_BITMAP:
                     bitmap = pickle.loads(message[protocol.HEADER_SIZE:])
