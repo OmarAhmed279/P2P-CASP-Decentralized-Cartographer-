@@ -179,21 +179,21 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                             self.chunks_req.pop(chunk_id)
                         print(f"CLIENT ID = {self.id}: Received CHUNK: {chunk_id} from {peer_id if peer_id != 0 else 'SERVER'}! ({time.ctime(time.time())})\n")
 
-                        if self.bitmap.bit_count() == protocol.NUM_CHUNKS:
-                            print(f"CLIENT ID = {self.id}: MAP completed! ({time.ctime(time.time())})\n")
-                            header = protocol.pack_header(1, protocol.MessageType.MAP_COMPLETE, sequence_number, self.id, 0, timestamp_delta= protocol.delta(self.server_time))
-                            payload = pickle.dumps(self.compute_manifest_hash())
-                            client_socket.sendto((header + payload), (self.SERVER_IP, self.SERVER_PORT))
+                    if self.bitmap.bit_count() == protocol.NUM_CHUNKS:
+                        print(f"CLIENT ID = {self.id}: MAP completed! ({time.ctime(time.time())})\n")
+                        header = protocol.pack_header(1, protocol.MessageType.MAP_COMPLETE, sequence_number, self.id, 0, timestamp_delta= protocol.delta(self.server_time))
+                        payload = pickle.dumps(self.compute_manifest_hash())
+                        client_socket.sendto((header + payload), (self.SERVER_IP, self.SERVER_PORT))
 
                 case protocol.MessageType.PEER_LIST:
                     peer = pickle.loads(msg[protocol.HEADER_SIZE:])
                     if peer.id in self.peers_list:
                         self.peers_list[peer.id].done = peer.done
                         self.peers_list[peer.id].latest_bitmap = peer.latest_bitmap
-                        print(f"CLIENT ID = {self.id}: received an old PEER from SERVER! SETTING IT TO DONE!({time.ctime(time.time())})\n")
+                        print(f"CLIENT ID = {self.id}: received an old PEER {peer.id} from SERVER! SETTING IT TO DONE!({time.ctime(time.time())})\n")
                     else:
                         self.peers_list[peer.id] = peer
-                        print(f"CLIENT ID = {self.id}: received a new PEER from SERVER! ({time.ctime(time.time())})\n")
+                        print(f"CLIENT ID = {self.id}: received a new PEER {peer.id} from SERVER! ({time.ctime(time.time())})\n")
 
                 case protocol.MessageType.COMPLETE_ACK:
                     is_valid = pickle.loads(msg[protocol.HEADER_SIZE:])

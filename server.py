@@ -49,12 +49,17 @@ class Server:
         sent_chunks = defaultdict(list)
         active_peers = []
         chunks_sent = 0
+        not_sent_for = 0
 
         while not self.shutdown_event.is_set():
             if chunks_sent == 95:
                 print("SERVER: sent 95 chunks! sleeping for a second.")
                 chunks_sent = 0
                 time.sleep(1)
+            elif not_sent_for > 5:
+                print("SERVER: haven't sent for 5 iterations, sleeping for a second.")
+                time.sleep(1)
+                not_sent_for = 0
             else:
                 iteration_time = time.time_ns()
                 peers = list(self.peers_list.values())
@@ -90,6 +95,7 @@ class Server:
 
                 if not sorted_chunks:
                     sent_chunks[poorest_client.id].clear()
+                    not_sent_for = not_sent_for + 1
                     continue
 
                 target = None
@@ -102,6 +108,7 @@ class Server:
                         break
 
                 if target is None:
+                    not_sent_for = not_sent_for + 1
                     continue
 
                 peer, chunk = target
