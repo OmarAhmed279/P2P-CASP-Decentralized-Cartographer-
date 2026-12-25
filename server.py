@@ -158,7 +158,7 @@ class Server:
                 continue
             except OSError as exc:
                 print(f"SERVER: socket error: {exc}")
-                break
+                continue
             # Doing try except here because unpack_packet can raise a ProtocolError if the packet is invalid. We want to catch that and continue listening for valid packets.
             try:
                 (protocol_id, version, message_type, sequence_number,
