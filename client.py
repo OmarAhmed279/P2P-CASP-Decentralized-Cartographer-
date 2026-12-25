@@ -8,6 +8,7 @@ import protocol
 from peer_details import peer_details as pd
 import time
 
+
 class Client: #TODO: check overall file again, make sure timestamps are always delta(self.server_time)!!
     def __init__(self, ip: str, port: int):
         self.SERVER_IP = ip
@@ -72,10 +73,27 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 print(f"CLIENT ID = {self.id}: dropped invalid packet from {address}: {exc}")
                 continue
             if message_type == protocol.MessageType.PEER_LIST:
-                self.peers_list = pickle.loads(payload)
+                received = pickle.loads(payload)
+
+                # Startup needs the full peer registry, which is a dictionary.
+                # Ignore single-peer announcements and keep waiting.
+                if not isinstance(received, dict) or not received:
+                      continue
+
+                self.peers_list = received
                 self.id = max(self.peers_list.keys())
-                print(f"CLIENT ID = {self.id}: received a PEER LIST from SERVER! ({time.ctime(time.time())})\n{self.peers_list}")
+                print(
+                  f"CLIENT ID = {self.id}: received a PEER LIST from SERVER! "
+                  f"({time.ctime(time.time())})\n{self.peers_list}"
+                 )
                 break
+            elif message_type == protocol.MessageType.RESTART:
+                print(f"CLIENT ID = {self.id}: received a RESTART from SERVER! ({time.ctime(time.time())})\n")
+                self.chunks.clear()
+                self.remaining_chunks = set(range(protocol.NUM_CHUNKS))
+                self.bitmap = 0
+                self.chunks_req.clear()
+                self.shutdown_event.clear()
             else:
                 continue
 
