@@ -5,6 +5,8 @@ import time
 
 def main():
     payload, manifest = generate_synthetic_payload(size_bytes=16384) #64*64 grid, each cell is (r,g,b,a), each color needs 2^8 bits, so each cell is 32 bits or 4 bytes, 64*64 cells * 4 bytes = 16,384 bytes
+    # Solution 2: manifest is now a raw 32-byte SHA-256 digest (was a hex string)
+    # so it can be passed straight to protocol.encode_packet() for MAP_COMPLETE.
     main_server = server.Server(8000, payload, manifest)
     server_thread = main_server.launch_startup_thread()
 
@@ -65,6 +67,8 @@ def generate_synthetic_payload(
         ).digest()
         for i in range(num_chunks)
     )
+    # Solution 2 change: keep .digest() (raw 32 bytes), not .hexdigest(), because
+    # the fixed MAP_COMPLETE wire body is exactly 32 raw digest bytes.
     manifest_hash = hashlib.sha256(combined_digests).digest()
 
     return payload_bytes, manifest_hash
