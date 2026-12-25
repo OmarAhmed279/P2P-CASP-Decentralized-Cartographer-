@@ -120,8 +120,7 @@ def pack_packet(
 # Validate a decoded header's identity, version, type, and length.
 def validate_header(header, supported_versions=SUPPORTED_VERSIONS, expected_protocol_id=PROTO_ID): 
     """Validate a decoded header's identity, version, type, and length."""
-    (protocol_id, version, message_type, sequence_number, peer_id,
-     payload_length, timestamp_delta) = header
+    (protocol_id, version, message_type, sequence_number, peer_id,payload_length, timestamp_delta) = header
 
     if protocol_id != expected_protocol_id:
         raise ProtocolError(f"unexpected protocol_id: {protocol_id:#04x}")
@@ -140,8 +139,7 @@ def validate_header(header, supported_versions=SUPPORTED_VERSIONS, expected_prot
     return header
 
 
-def unpack_packet(raw_bytes, supported_versions=SUPPORTED_VERSIONS,
-                  expected_protocol_id=PROTO_ID):
+def unpack_packet(raw_bytes, supported_versions=SUPPORTED_VERSIONS, expected_protocol_id=PROTO_ID):
     """Unpack and validate a complete packet into its header and payload."""
 
     if len(raw_bytes) < HEADER_SIZE:

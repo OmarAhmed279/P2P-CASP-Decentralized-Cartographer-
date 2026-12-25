@@ -160,7 +160,7 @@ class Server:
             # Doing try except here because unpack_packet can raise a ProtocolError if the packet is invalid. We want to catch that and continue listening for valid packets.
             try:
                 (protocol_id, version, message_type, sequence_number,
-                 peer_id, payload_length, timestamp), payload = protocol.unpack_packet(message)
+                peer_id, payload_length, timestamp), payload = protocol.unpack_packet(message)
             except protocol.ProtocolError as exc:
                 print(f"SERVER: dropped invalid packet from {address}: {exc}")
                 continue
@@ -172,20 +172,22 @@ class Server:
                     # existing peers about the newcomer, then send the registry
                     # to the newcomer so it can contact the others directly.
                     print("SERVER: peer has joined the server!")
-                    if not any(peer.address == address for peer in self.peers_list.values()):
+                    notexist =not any(peer.address == address for peer in self.peers_list.values())
+                    if notexist:
                         self.id_counter = self.id_counter + 1
                         new_peer = pd(address[0], address[1], id=self.id_counter)
                         msg = pickle.dumps(new_peer)
                         header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(msg), timestamp_delta=protocol.delta(self.server_time)) # changed this since we using int instead of ctypes.c_int32 now
                         for peer in self.peers_list.values():
                             server_socket.sendto((header + msg), peer.address)
-
                         self.peers_list[self.id_counter] = new_peer
-                        msg = pickle.dumps(self.peers_list)
-                        header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(msg), timestamp_delta=protocol.delta(self.server_time))
-                        server_socket.sendto((header + msg), address)
-                        print("SERVER: peers list was sent!")
-                        
+
+
+                    msg = pickle.dumps(self.peers_list)
+                    header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(msg), timestamp_delta=protocol.delta(self.server_time))
+                    server_socket.sendto((header + msg), address)
+                    print("SERVER: peers list was sent!")
+                    
                 case protocol.MessageType.MAP_COMPLETE:
                     # A client sends its final digest after assembling the map.
                     # A matching digest marks that peer as done.

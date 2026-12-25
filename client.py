@@ -40,27 +40,34 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         startup_thread = threading.Thread(target=self.start_client)
         startup_thread.start()
         return startup_thread
-
+    
     def start_client(self):
+        tries =0
+
         client_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         client_socket.settimeout(0.5)
-        msg = protocol.pack_header(1, protocol.MessageType.JOIN, 0, 999, 0, timestamp_delta= protocol.delta(self.server_time))  #client hasn't been assigned an id yet so id = 999
-        client_socket.sendto(msg, (self.SERVER_IP, self.SERVER_PORT))
 
-        #TODO for ABDO: JOIN is only sent once 
-        print(f"CLIENT ID = {self.id}: sent JOIN message to SERVER:({self.SERVER_IP}:{self.SERVER_PORT})! ({time.ctime(time.time())})\n")
 
         while True:
             try:
+                msg = protocol.pack_header(1, protocol.MessageType.JOIN, 0, 999, 0, timestamp_delta= protocol.delta(self.server_time))  #client hasn't been assigned an id yet so id = 999
+                client_socket.sendto(msg, (self.SERVER_IP, self.SERVER_PORT))
+
+                #TODO for ABDO: JOIN is only sent once 
+                print(f"CLIENT ID = {self.id}: sent JOIN message to SERVER:({self.SERVER_IP}:{self.SERVER_PORT})! ({time.ctime(time.time())})\n")
                 msg, address = client_socket.recvfrom(1200)
             except socket.timeout:
-                break
+                if tries <10:
+                    tries+=1
+                    continue
+                else:
+                    client_socket.close()
+                    return
             print(f"CLIENT ID = {self.id}: received a message from SERVER! ({time.ctime(time.time())})\n")
 
             # Doing try except here because unpack_packet can raise a ProtocolError if the packet is invalid. We want to catch that and continue listening for valid packets.
             try:
-                (protocol_id, version, message_type, sequence_number,
-                 peer_id, payload_length, timestamp), payload = protocol.unpack_packet(msg)
+                (protocol_id, version, message_type, sequence_number,peer_id, payload_length, timestamp), payload = protocol.unpack_packet(msg)
             except protocol.ProtocolError as exc:
                 print(f"CLIENT ID = {self.id}: dropped invalid packet from {address}: {exc}")
                 continue
@@ -94,7 +101,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
             if self.shutdown_event.wait(timeout=0.01):
                 break
             for chunk_id in list(self.remaining_chunks): #TODO: only iterate on the remaining chunks
-                if  len(self.chunks_req) > 4:
+                if  len(self.chunks_req) > 4 and chunk_id not in self.chunks_req:
                     continue
                 if chunk_id in self.chunks_req.keys():
                     if time.perf_counter() - self.chunks_req[chunk_id] < 0.5:
@@ -165,7 +172,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
             # same as above, doing try except here because unpack_packet can raise a ProtocolError if the packet is invalid. We want to catch that and continue listening for valid packets.
             try:
                 (protocol_id, version, message_type, sequence_number,
-                 peer_id, payload_length, timestamp), payload = protocol.unpack_packet(msg)
+                peer_id, payload_length, timestamp), payload = protocol.unpack_packet(msg)
             except protocol.ProtocolError as exc:
                 print(f"CLIENT ID = {self.id}: dropped invalid packet from {address}: {exc}")
                 continue
@@ -230,7 +237,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                     sent = self.ping_sent.get(peer_id)
                     if sent is not None and peer_id in self.peers_list:
                         self.peers_list[peer_id].latest_rtt = time.perf_counter() - sent # TODO for ABDO if the client doesnt reply the value wont change 
-                        last_heard[peer_id] = time.perf_counter()
+                        self.last_heard[peer_id] = time.perf_counter()
 
 if __name__ == "__main__":
     client = Client('127.0.0.1', 8000)
