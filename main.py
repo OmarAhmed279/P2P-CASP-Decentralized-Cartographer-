@@ -35,9 +35,9 @@ def main():
 def generate_synthetic_payload(
     size_bytes: int,
     chunk_size: int = 64,
-    seed: int = 42) -> tuple[bytes, str]:
+    seed: int = 42) -> tuple[bytes, bytes]:
     """
-    Generates a deterministic pseudo-random payload and its SHA-256 manifest hash.
+    Generates a deterministic pseudo-random payload and its 32-byte SHA-256 manifest digest.
     """
     payload = bytearray()
     generated = 0
@@ -65,7 +65,7 @@ def generate_synthetic_payload(
         ).digest()
         for i in range(num_chunks)
     )
-    manifest_hash = hashlib.sha256(combined_digests).hexdigest()
+    manifest_hash = hashlib.sha256(combined_digests).digest()
 
     return payload_bytes, manifest_hash
 

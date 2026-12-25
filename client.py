@@ -1,14 +1,23 @@
-# ctypes is no longer needed because timestamps use regular integers.
-import socket
-import pickle
-import threading
 import hashlib
+import itertools
+import socket
+import threading
+import time
 
 import protocol
 from peer_details import peer_details as pd
-import time
 
-class Client: #TODO: check overall file again, make sure timestamps are always delta(self.server_time)!!
+
+def _disable_udp_connreset(sock: socket.socket) -> None:
+    """Avoid Windows ICMP port-unreachable errors surfacing as recvfrom errors."""
+    if hasattr(socket, "SIO_UDP_CONNRESET"):
+        try:
+            sock.ioctl(socket.SIO_UDP_CONNRESET, False)
+        except OSError:
+            pass
+
+
+class Client:
     def __init__(self, ip: str, port: int):
         self.SERVER_IP = ip
         self.SERVER_PORT = port
@@ -16,25 +25,42 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         self.bitmap = 0
         self.peers_list: dict[int, pd] = {}
         self.rtt_list: list[pd] = []
-        self.chunks = {}
+        self.chunks: dict[int, bytes] = {}
         self.remaining_chunks = set(range(protocol.NUM_CHUNKS))
-        self.ping_sent = {}
+        self.ping_sent: dict[tuple[int, int], float] = {}
         self.shutdown_event = threading.Event()
-        self.server_time = -1  #TODO: check if this is needed, if not remove it 
-        self.chunks_req = {}
-        self.last_heard = {}
-        self.RTT_WAIT :int =2
+        self.chunks_req: dict[int, float] = {}
+        self.last_heard: dict[int, float] = {}
+        self.RTT_WAIT: int = 2
+        self._seq_counter = itertools.count()
+        self.map_complete_sent = False
 
-    def compute_manifest_hash(self):
+    def next_seq(self) -> int:
+        return next(self._seq_counter) & 0xFFFF
+
+    def compute_manifest_hash(self) -> bytes:
         missing = [i for i in range(protocol.NUM_CHUNKS) if i not in self.chunks]
         if missing:
-            raise ValueError(f"Missing chunks: {missing[:10]} (total missing: {len(missing)})")
+            raise ValueError(
+                f"Missing chunks: {missing[:10]} (total missing: {len(missing)})"
+            )
 
         combined_digests = b"".join(
             hashlib.sha256(self.chunks[i]).digest()
             for i in range(protocol.NUM_CHUNKS)
         )
-        return hashlib.sha256(combined_digests).hexdigest()
+        return hashlib.sha256(combined_digests).digest()
+
+    def _merge_peer_record(self, record: protocol.PeerRecord) -> None:
+        if record.peer_id == self.id:
+            return
+        if record.peer_id in self.peers_list:
+            peer = self.peers_list[record.peer_id]
+            peer.address = (record.ip, record.port)
+            peer.latest_bitmap = record.bitmap
+            peer.done = record.done
+        else:
+            self.peers_list[record.peer_id] = pd.from_record(record)
 
     def launch_startup_thread(self):
         startup_thread = threading.Thread(target=self.start_client)
@@ -44,33 +70,58 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
     def start_client(self):
         client_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         client_socket.settimeout(0.5)
-        msg = protocol.pack_header(1, protocol.MessageType.JOIN, 0, 999, 0, timestamp_delta= protocol.delta(self.server_time))  #client hasn't been assigned an id yet so id = 999
-        client_socket.sendto(msg, (self.SERVER_IP, self.SERVER_PORT))
+        _disable_udp_connreset(client_socket)
+        server_addr = (self.SERVER_IP, self.SERVER_PORT)
 
-        #TODO for ABDO: JOIN is only sent once 
-        print(f"CLIENT ID = {self.id}: sent JOIN message to SERVER:({self.SERVER_IP}:{self.SERVER_PORT})! ({time.ctime(time.time())})\n")
+        join_packet = protocol.encode_packet(
+            protocol.MessageType.JOIN,
+            peer_id=999,  # placeholder: client has not been assigned an id yet
+            sequence_number=self.next_seq(),
+        )
 
+        # Send JOIN until the server returns the authoritative peer registry.
         while True:
-            try:
-                msg, address = client_socket.recvfrom(1200)
-            except socket.timeout:
-                break
-            print(f"CLIENT ID = {self.id}: received a message from SERVER! ({time.ctime(time.time())})\n")
+            client_socket.sendto(join_packet, server_addr)
+            print(
+                f"CLIENT ID = {self.id}: sent JOIN message to SERVER:"
+                f"({self.SERVER_IP}:{self.SERVER_PORT})! ({time.ctime(time.time())})\n"
+            )
+            got_registry = False
+            while True:
+                try:
+                    msg, address = client_socket.recvfrom(protocol.MAX_PACKET_SIZE)
+                except socket.timeout:
+                    # Retry JOIN; the server resends the registry for known addresses.
+                    break
+                except OSError:
+                    continue
 
-            # Doing try except here because unpack_packet can raise a ProtocolError if the packet is invalid. We want to catch that and continue listening for valid packets.
-            try:
-                (protocol_id, version, message_type, sequence_number,
-                 peer_id, payload_length, timestamp), payload = protocol.unpack_packet(msg)
-            except protocol.ProtocolError as exc:
-                print(f"CLIENT ID = {self.id}: dropped invalid packet from {address}: {exc}")
-                continue
-            if message_type == protocol.MessageType.PEER_LIST:
-                self.peers_list = pickle.loads(payload)
-                self.id = max(self.peers_list.keys())
-                print(f"CLIENT ID = {self.id}: received a PEER LIST from SERVER! ({time.ctime(time.time())})\n{self.peers_list}")
+                try:
+                    pkt = protocol.decode_packet(msg)
+                except protocol.ProtocolError as exc:
+                    print(
+                        f"CLIENT ID = {self.id}: dropped invalid packet from "
+                        f"{address}: {exc}"
+                    )
+                    continue
+
+                if pkt.msg_type == protocol.MessageType.PEER_LIST:
+                    self.peers_list = {
+                        rec.peer_id: pd.from_record(rec) for rec in pkt.body
+                    }
+                    if not self.peers_list:
+                        continue
+                    self.id = max(self.peers_list.keys())
+                    print(
+                        f"CLIENT ID = {self.id}: received a PEER LIST from SERVER! "
+                        f"({time.ctime(time.time())})\n{self.peers_list}"
+                    )
+                    got_registry = True
+                    break
+                # PEER_UPDATE or other messages may arrive before the registry; ignore.
+
+            if got_registry:
                 break
-            else:
-                continue
 
         req_thread = threading.Thread(target=self.request, args=(client_socket,))
         rtt_thread = threading.Thread(target=self.rtt_measurement, args=(client_socket,))
@@ -80,158 +131,232 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         bitmap_adv_thread.start()
         listen_thread.start()
         req_thread.start()
-        
+
         rtt_thread.join()
         bitmap_adv_thread.join()
         listen_thread.join()
         req_thread.join()
         client_socket.close()
-        
-        print(f"CLIENT ID = {self.id} ID = {self.id}: Shutting down, I am finished! ({time.ctime(time.time())})\n")
+
+        print(
+            f"CLIENT ID = {self.id} ID = {self.id}: Shutting down, I am finished! "
+            f"({time.ctime(time.time())})\n"
+        )
 
     def request(self, client_socket):
-        while True:             # doneTODO for ABDO : this one just for loops nonstop and it will "flood" and req all chunks again and again
+        while not self.shutdown_event.is_set():
             if self.shutdown_event.wait(timeout=0.01):
                 break
-            for chunk_id in list(self.remaining_chunks): #TODO: only iterate on the remaining chunks
-                if  len(self.chunks_req) > 4:
+            for chunk_id in list(self.remaining_chunks):
+                if len(self.chunks_req) > 4:
                     continue
-                if chunk_id in self.chunks_req.keys():
+                if chunk_id in self.chunks_req:
+                    # PDF: chunk TTL is 500 ms before asking another peer.
                     if time.perf_counter() - self.chunks_req[chunk_id] < 0.5:
                         continue
-                # Find peers that have this chunk
                 available_peers = [
                     peer for peer in self.rtt_list
                     if protocol.has(peer.latest_bitmap, chunk_id) and peer.done == False
                 ]
-
                 if not available_peers:
                     continue
 
-                # Select the peer with the lowest RTT
-                selected_peer = min(
-                    available_peers,
-                    key=lambda peer: peer.latest_rtt
+                selected_peer = min(available_peers, key=lambda peer: peer.latest_rtt)
+                req_packet = protocol.encode_packet(
+                    protocol.MessageType.CHUNK_REQ,
+                    peer_id=self.id,
+                    sequence_number=self.next_seq(),
+                    body=chunk_id,
                 )
-
-                # Send chunk request
-                payload = pickle.dumps(chunk_id)
-
-                header = protocol.pack_header(1, protocol.MessageType.CHUNK_REQ, 0, self.id, len(payload), timestamp_delta= protocol.delta(self.server_time))
-
-
-                client_socket.sendto(
-                    header + payload,
-                    selected_peer.address
-                )
+                client_socket.sendto(req_packet, selected_peer.address)
                 self.chunks_req[chunk_id] = time.perf_counter()
-
-
-                print(f"CLIENT ID = {self.id}: sent a REQUEST to {selected_peer.id} for {chunk_id}! ({time.ctime(time.time())})\n")
+                print(
+                    f"CLIENT ID = {self.id}: sent a REQUEST to {selected_peer.id} "
+                    f"for {chunk_id}! ({time.ctime(time.time())})\n"
+                )
 
     def rtt_measurement(self, client_socket):
         while not self.shutdown_event.is_set():
-            others = [p for p in list(self.peers_list.values()) if p.id != self.id ]
-            now =time.perf_counter()
-            alive = [p for p in others if  ( now -self.last_heard.get(p.id , now))  <self.RTT_WAIT *3]
+            others = [p for p in list(self.peers_list.values()) if p.id != self.id]
+            now = time.perf_counter()
+            alive = [
+                p for p in others
+                if (now - self.last_heard.get(p.id, now)) < self.RTT_WAIT * 3
+            ]
             self.rtt_list = sorted(alive, key=lambda p: p.latest_rtt)[:4]
             for peer in others:
+                seq = self.next_seq()
+                self.ping_sent[(peer.id, seq)] = time.perf_counter()
+                heartbeat = protocol.encode_packet(
+                    protocol.MessageType.PEER_HEARTBEAT,
+                    peer_id=self.id,
+                    sequence_number=seq,
+                )
+                client_socket.sendto(heartbeat, peer.address)
 
-                self.ping_sent[peer.id] = time.perf_counter()
-                head = protocol.pack_header(1, protocol.MessageType.PEER_HEARTBEAT, 0, self.id, 0, timestamp_delta= protocol.delta(self.server_time))
-                client_socket.sendto(head, peer.address)
-            if self.shutdown_event.wait(self.RTT_WAIT):  # was 10
+            # Drop stale entries for heartbeats that were never acknowledged.
+            cutoff = now - self.RTT_WAIT * 3
+            self.ping_sent = {
+                key: sent for key, sent in self.ping_sent.items() if sent >= cutoff
+            }
+            if self.shutdown_event.wait(self.RTT_WAIT):
                 break
 
     def bitmap_adv(self, client_socket):
         server_addr = (self.SERVER_IP, self.SERVER_PORT)
         while not self.shutdown_event.is_set():
-            targets = [p.address for p in list(self.peers_list.values()) if p.id != self.id]
+            targets = [
+                p.address for p in list(self.peers_list.values()) if p.id != self.id
+            ]
             targets.append(server_addr)
-            msg = protocol.pack_bitmap(self.bitmap) # changed from msg = protocol.pack_bitmap(self.bitmap) to msg = protocol.pack_bitmap(self.bitmap) because the pack_bitmap function returns a bytes object, not an int
-            head = protocol.pack_header(1, protocol.MessageType.CHUNK_BITMAP, 0, self.id, len(msg), protocol.delta(self.server_time))
+            bitmap_packet = protocol.encode_packet(
+                protocol.MessageType.CHUNK_BITMAP,
+                peer_id=self.id,
+                sequence_number=self.next_seq(),
+                body=self.bitmap,
+            )
             for addr in targets:
-                client_socket.sendto(head + msg, addr)
+                client_socket.sendto(bitmap_packet, addr)
             if self.shutdown_event.wait(0.5):
                 break
 
     def listen(self, client_socket):
         while not self.shutdown_event.is_set():
             try:
-                msg, address = client_socket.recvfrom(1200)
-            except socket.error:
+                msg, address = client_socket.recvfrom(protocol.MAX_PACKET_SIZE)
+            except socket.timeout:
                 continue
-            
-            # same as above, doing try except here because unpack_packet can raise a ProtocolError if the packet is invalid. We want to catch that and continue listening for valid packets.
+            except OSError:
+                continue
+
             try:
-                (protocol_id, version, message_type, sequence_number,
-                 peer_id, payload_length, timestamp), payload = protocol.unpack_packet(msg)
+                pkt = protocol.decode_packet(msg)
             except protocol.ProtocolError as exc:
                 print(f"CLIENT ID = {self.id}: dropped invalid packet from {address}: {exc}")
                 continue
 
-            match message_type:
+            if pkt.peer_id != self.id and pkt.peer_id in self.peers_list:
+                self.last_heard[pkt.peer_id] = time.perf_counter()
+
+            match pkt.msg_type:
                 case protocol.MessageType.CHUNK_BITMAP:
-                    if peer_id in self.peers_list:
-                        self.peers_list[peer_id].latest_bitmap = protocol.unpack_bitmap(payload)
+                    if pkt.peer_id in self.peers_list:
+                        self.peers_list[pkt.peer_id].latest_bitmap = pkt.body
 
                 case protocol.MessageType.PEER_HEARTBEAT:
-                    header = protocol.pack_header(1, protocol.MessageType.HEARTBEAT_ACK, 0, self.id, 0, protocol.delta(self.server_time))
-                    client_socket.sendto(header, address)
-                    print(f"CLIENT ID = {self.id}: received a HEARTBEAT from {peer_id}! ({time.ctime(time.time())})\n")
+                    ack = protocol.encode_packet(
+                        protocol.MessageType.HEARTBEAT_ACK,
+                        peer_id=self.id,
+                        sequence_number=pkt.sequence_number,
+                    )
+                    client_socket.sendto(ack, address)
+                    print(
+                        f"CLIENT ID = {self.id}: received a HEARTBEAT from "
+                        f"{pkt.peer_id}! ({time.ctime(time.time())})\n"
+                    )
 
                 case protocol.MessageType.CHUNK_DATA:
-                    chunk_id, chunk = pickle.loads(payload)
-
+                    chunk = pkt.body
+                    chunk_id = chunk.chunk_id
                     if not protocol.has(self.bitmap, chunk_id):
-                        self.chunks[chunk_id] = chunk
+                        self.chunks[chunk_id] = chunk.data
                         self.bitmap = protocol.set_bit(self.bitmap, chunk_id)
                         self.remaining_chunks.discard(chunk_id)
-                        if chunk_id in self.chunks_req.keys():
-                            self.chunks_req.pop(chunk_id)
-                        print(f"CLIENT ID = {self.id}: Received CHUNK: {chunk_id} from {peer_id if peer_id != 0 else 'SERVER'}! ({time.ctime(time.time())})\n")
+                        self.chunks_req.pop(chunk_id, None)
+                        print(
+                            f"CLIENT ID = {self.id}: Received CHUNK: {chunk_id} from "
+                            f"{pkt.peer_id if pkt.peer_id != 0 else 'SERVER'}! "
+                            f"({time.ctime(time.time())})\n"
+                        )
 
-                    if self.bitmap.bit_count() == protocol.NUM_CHUNKS:
+                    if (
+                        self.bitmap.bit_count() == protocol.NUM_CHUNKS
+                        and not self.map_complete_sent
+                    ):
                         print(f"CLIENT ID = {self.id}: MAP completed! ({time.ctime(time.time())})\n")
-                        payload = pickle.dumps(self.compute_manifest_hash())
-                        header = protocol.pack_header(1, protocol.MessageType.MAP_COMPLETE, sequence_number, self.id, len(payload), timestamp_delta= protocol.delta(self.server_time))
-                        client_socket.sendto((header + payload), (self.SERVER_IP, self.SERVER_PORT))
+                        manifest = protocol.encode_manifest(self.compute_manifest_hash())
+                        complete_packet = protocol.encode_packet(
+                            protocol.MessageType.MAP_COMPLETE,
+                            peer_id=self.id,
+                            sequence_number=pkt.sequence_number,
+                            body=manifest,
+                        )
+                        self.map_complete_sent = True
+                        client_socket.sendto(
+                            complete_packet, (self.SERVER_IP, self.SERVER_PORT)
+                        )
 
                 case protocol.MessageType.PEER_LIST:
-                    peer = pickle.loads(payload)
-                    if peer.id in self.peers_list:
-                        self.peers_list[peer.id].done = peer.done
-                        self.peers_list[peer.id].latest_bitmap = peer.latest_bitmap
-                        print(f"CLIENT ID = {self.id}: received an old PEER {peer.id} from SERVER! SETTING IT TO DONE!({time.ctime(time.time())})\n")
-                    else:
-                        self.peers_list[peer.id] = peer
-                        print(f"CLIENT ID = {self.id}: received a new PEER {peer.id} from SERVER! ({time.ctime(time.time())})\n")
+                    for record in pkt.body:
+                        self._merge_peer_record(record)
+
+                case protocol.MessageType.PEER_UPDATE:
+                    record = pkt.body
+                    print(
+                        f"CLIENT ID = {self.id}: received a PEER UPDATE for "
+                        f"{record.peer_id} from SERVER! ({time.ctime(time.time())})\n"
+                    )
+                    self._merge_peer_record(record)
+                    print(
+                        f"CLIENT ID = {self.id}: received an old PEER {record.peer_id} "
+                        f"from SERVER! SETTING IT TO DONE={record.done}!"
+                        f"({time.ctime(time.time())})\n"
+                    )
 
                 case protocol.MessageType.COMPLETE_ACK:
-                    is_valid = pickle.loads(payload)
-                    if is_valid:
-                        print(f"CLIENT ID = {self.id}: SERVER acknowledged MAP completion with a YES, QUITTING! ({time.ctime(time.time())})\n")
+                    if pkt.body:
+                        print(
+                            f"CLIENT ID = {self.id}: SERVER acknowledged MAP completion "
+                            f"with a YES, QUITTING! ({time.ctime(time.time())})\n"
+                        )
                         self.shutdown_event.set()
                     else:
-                        print(f"CLIENT ID = {self.id}: SERVER acknowledged MAP completion with a NO, RESTARTING! ({time.ctime(time.time())})\n")
+                        print(
+                            f"CLIENT ID = {self.id}: SERVER acknowledged MAP completion "
+                            f"with a NO, RESTARTING! ({time.ctime(time.time())})\n"
+                        )
                         self.chunks.clear()
                         self.remaining_chunks = set(range(protocol.NUM_CHUNKS))
-                
+                        self.bitmap = 0
+                        self.chunks_req.clear()
+                        self.map_complete_sent = False
+
                 case protocol.MessageType.CHUNK_REQ:
-                    chunk_id = pickle.loads(payload)
+                    chunk_id = pkt.body
                     if protocol.has(self.bitmap, chunk_id):
-                        chunk = self.chunks[chunk_id]
-                        payload = pickle.dumps((chunk_id, chunk))
-                        header = protocol.pack_header(1, protocol.MessageType.CHUNK_DATA, sequence_number,self.id, len(payload), timestamp_delta= protocol.delta(self.server_time))
-                        client_socket.sendto(header + payload, address)
-                    print(f"CLIENT ID = {self.id}: received a REQUEST from {peer_id} for CHUNK: {chunk_id}! ({time.ctime(time.time())})\n")
+                        chunk = protocol.ChunkData(chunk_id, self.chunks[chunk_id])
+                        data_packet = protocol.encode_packet(
+                            protocol.MessageType.CHUNK_DATA,
+                            peer_id=self.id,
+                            sequence_number=self.next_seq(),
+                            body=chunk,
+                        )
+                        client_socket.sendto(data_packet, address)
+                    print(
+                        f"CLIENT ID = {self.id}: received a REQUEST from {pkt.peer_id} "
+                        f"for CHUNK: {chunk_id}! ({time.ctime(time.time())})\n"
+                    )
 
                 case protocol.MessageType.HEARTBEAT_ACK:
-                    sent = self.ping_sent.get(peer_id)
-                    if sent is not None and peer_id in self.peers_list:
-                        self.peers_list[peer_id].latest_rtt = time.perf_counter() - sent # TODO for ABDO if the client doesnt reply the value wont change 
-                        last_heard[peer_id] = time.perf_counter()
+                    sent = self.ping_sent.pop(
+                        (pkt.peer_id, pkt.sequence_number), None
+                    )
+                    if sent is not None and pkt.peer_id in self.peers_list:
+                        self.peers_list[pkt.peer_id].latest_rtt = (
+                            time.perf_counter() - sent
+                        )
+                        self.last_heard[pkt.peer_id] = time.perf_counter()
+
+                case protocol.MessageType.LEAVE:
+                    pass
+
+                case protocol.MessageType.ERROR:
+                    print(
+                        f"CLIENT ID = {self.id}: received ERROR code {pkt.body} "
+                        f"from {address}"
+                    )
+
 
 if __name__ == "__main__":
-    client = Client('127.0.0.1', 8000)
+    client = Client("127.0.0.1", 8000)
     client.start_client()
