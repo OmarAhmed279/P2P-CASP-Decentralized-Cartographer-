@@ -52,24 +52,20 @@ class Server:
         seeding_thread.join()
         server_socket.close()
 
-    def seedloop(self, server_socket): #95 chunks per second is 64 bytes * 95 * 8 bits / 1000 = 48.64 kilobits
+    def seedloop(self, server_socket):
         # Seeding flow
         #   peer inventories -> count chunk availability -> choose a target
         #       -> send CHUNK_DATA -> remember what was sent -> repeat
         # sent_chunks records which chunks were sent to each peer in this loop.
         sent_chunks = defaultdict(list)
         active_peers = []
-        chunks_sent = 0
         not_sent_for = 0
 
         while not self.shutdown_event.is_set():
             # The current limiter sends a batch of 95 chunks, then sleeps.
             # Its count covers chunks, not header or serialized-message bytes.
-            if chunks_sent == 95:
-                print("SERVER: sent 95 chunks! sleeping for a second.")
-                chunks_sent = 0
-                time.sleep(1)
-            elif not_sent_for > 5:
+
+            if not_sent_for > 5:
                 print("SERVER: haven't sent for 5 iterations, sleeping for a second.")
                 time.sleep(1)
                 not_sent_for = 0
@@ -143,7 +139,11 @@ class Server:
                 sent_chunks[peer.id].append(chunk)
                 print(f"SERVER: sent chunk {chunk} to poorest client {peer.id}")
                 print(f"{time.time_ns() - iteration_time} milliseconds elapsed")
-                chunks_sent += 1
+                #50kbps is 6250 byteps
+                #6250  -> 1sec
+                #payload -> ?sec
+                time.sleep(len(header + msg) / 6250)
+                
 
     def mainloop(self, server_socket):
         # Receive flow
