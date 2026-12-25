@@ -156,7 +156,9 @@ class Server:
                 message, address = server_socket.recvfrom(1200)
             except socket.timeout:
                 continue
-            
+            except OSError as exc:
+                print(f"SERVER: socket error: {exc}")
+                break
             # Doing try except here because unpack_packet can raise a ProtocolError if the packet is invalid. We want to catch that and continue listening for valid packets.
             try:
                 (protocol_id, version, message_type, sequence_number,
