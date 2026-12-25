@@ -7,7 +7,7 @@ PROTO_ID = 0x67
 CHUNK_SIZE = 64
 NUM_CHUNKS = 256
 HEADER_SIZE = 12
-HEADER_FORMAT = '!BBHHHI' #TODO: maybe add flags if needed, if not this should be finished
+HEADER_FORMAT = '!BBHHHi' #TODO: maybe add flags if needed, if not this should be finished
 
 class MessageType(IntEnum):
     JOIN = 0
