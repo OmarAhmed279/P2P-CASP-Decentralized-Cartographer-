@@ -223,6 +223,9 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         print(f"CLIENT ID = {self.id}: SERVER acknowledged MAP completion with a NO, RESTARTING! ({time.ctime(time.time())})\n")
                         self.chunks.clear()
                         self.remaining_chunks = set(range(protocol.NUM_CHUNKS))
+                        self.bitmap = 0
+                        self.chunks_req.clear()
+                        self.shutdown_event.clear()
                 
                 case protocol.MessageType.CHUNK_REQ:
                     chunk_id = pickle.loads(payload)
