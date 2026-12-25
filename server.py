@@ -138,7 +138,7 @@ class Server:
                 server_socket.sendto(header + msg, peer.address)
                 sent_chunks[peer.id].append(chunk)
                 print(f"SERVER: sent chunk {chunk} to poorest client {peer.id}")
-                print(f"{time.time_ns() - iteration_time} milliseconds elapsed")
+                print(f"{time.time_ns() - iteration_time} nanoseconds elapsed")
                 #50kbps is 6250 byteps
                 #6250  -> 1sec
                 #payload -> ?sec

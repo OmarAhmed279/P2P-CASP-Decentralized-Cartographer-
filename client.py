@@ -54,7 +54,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 msg = protocol.pack_header(1, protocol.MessageType.JOIN, 0, 999, 0, timestamp_delta= protocol.delta(self.server_time))  #client hasn't been assigned an id yet so id = 999
                 client_socket.sendto(msg, (self.SERVER_IP, self.SERVER_PORT))
 
-                #TODO for ABDO: JOIN is only sent once 
+            
                 print(f"CLIENT ID = {self.id}: sent JOIN message to SERVER:({self.SERVER_IP}:{self.SERVER_PORT})! ({time.ctime(time.time())})\n")
                 msg, address = client_socket.recvfrom(1200)
             except socket.timeout:
@@ -127,7 +127,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 # Find peers that have this chunk
                 available_peers = [
                     peer for peer in self.rtt_list
-                    if protocol.has(peer.latest_bitmap, chunk_id) and peer.done == False
+                    if protocol.has(peer.latest_bitmap, chunk_id)
                 ]
 
                 if not available_peers:

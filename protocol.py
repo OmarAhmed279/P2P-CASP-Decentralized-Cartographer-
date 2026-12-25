@@ -63,7 +63,7 @@ def pack_header(version, msg_type, sequence_number, peer_id, payload_length, tim
     if not (0 <= msg_type < 16):
         raise ValueError("Message type must be between 0 and 15") # this checks if the message type is a 4 bit number, since 4 bits can represent numbers from 0 to 15
     if not (0 <= sequence_number < 65536):
-        raise ValueError("Sequence number must be between 0 and 65535") 
+        raise ValueError("Sequence number must be between 0 and 65535") # this checks if the sequence number is a 16 bit number, since 16 bits can represent numbers from 0 to 65535
     if not (0 <= peer_id < 65536):
         raise ValueError("Peer ID must be between 0 and 65535") 
     if not (0 <= payload_length <= MAX_PAYLOAD_SIZE):
