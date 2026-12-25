@@ -232,6 +232,16 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         header = protocol.pack_header(1, protocol.MessageType.CHUNK_DATA, sequence_number,self.id, len(payload), timestamp_delta= protocol.delta(self.server_time))
                         client_socket.sendto(header + payload, address)
                     print(f"CLIENT ID = {self.id}: received a REQUEST from {peer_id} for CHUNK: {chunk_id}! ({time.ctime(time.time())})\n")
+                    
+                #restart doesnt reset bitmap or chunks_req
+                case protocol.MessageType.RESTART:
+                    print(f"CLIENT ID = {self.id}: received a RESTART from SERVER! ({time.ctime(time.time())})\n")
+                    self.chunks.clear()
+                    self.remaining_chunks = set(range(protocol.NUM_CHUNKS))
+                    self.bitmap = 0
+                    self.chunks_req.clear()
+                    self.shutdown_event.clear()
+                    
 
                 case protocol.MessageType.HEARTBEAT_ACK:
                     sent = self.ping_sent.get(peer_id)
