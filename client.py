@@ -1,4 +1,4 @@
-import ctypes
+# ctypes is no longer needed because timestamps use regular integers.
 import socket
 import pickle
 import threading
@@ -20,7 +20,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         self.remaining_chunks = set(range(protocol.NUM_CHUNKS))
         self.ping_sent = {}
         self.shutdown_event = threading.Event()
-        self.server_time = ctypes.c_int32(-1)
+        self.server_time = -1  #TODO: check if this is needed, if not remove it 
         self.chunks_req = {}
         self.last_heard = {}
         self.RTT_WAIT :int =2
@@ -57,9 +57,15 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 break
             print(f"CLIENT ID = {self.id}: received a message from SERVER! ({time.ctime(time.time())})\n")
 
-            protocol_id, version, message_type, sequence_number, peer_id, payload_length, timestamp = protocol.unpack_header(msg)
+            # Doing try except here because unpack_packet can raise a ProtocolError if the packet is invalid. We want to catch that and continue listening for valid packets.
+            try:
+                (protocol_id, version, message_type, sequence_number,
+                 peer_id, payload_length, timestamp), payload = protocol.unpack_packet(msg)
+            except protocol.ProtocolError as exc:
+                print(f"CLIENT ID = {self.id}: dropped invalid packet from {address}: {exc}")
+                continue
             if message_type == protocol.MessageType.PEER_LIST:
-                self.peers_list = pickle.loads(msg[protocol.HEADER_SIZE:])
+                self.peers_list = pickle.loads(payload)
                 self.id = max(self.peers_list.keys())
                 print(f"CLIENT ID = {self.id}: received a PEER LIST from SERVER! ({time.ctime(time.time())})\n{self.peers_list}")
                 break
@@ -142,7 +148,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         while not self.shutdown_event.is_set():
             targets = [p.address for p in list(self.peers_list.values()) if p.id != self.id]
             targets.append(server_addr)
-            msg = pickle.dumps(self.bitmap)
+            msg = protocol.pack_bitmap(self.bitmap) # changed from msg = protocol.pack_bitmap(self.bitmap) to msg = protocol.pack_bitmap(self.bitmap) because the pack_bitmap function returns a bytes object, not an int
             head = protocol.pack_header(1, protocol.MessageType.CHUNK_BITMAP, 0, self.id, len(msg), protocol.delta(self.server_time))
             for addr in targets:
                 client_socket.sendto(head + msg, addr)
@@ -155,13 +161,19 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 msg, address = client_socket.recvfrom(1200)
             except socket.error:
                 continue
-
-            protocol_id, version, message_type, sequence_number, peer_id, payload_length, timestamp = protocol.unpack_header(msg)
+            
+            # same as above, doing try except here because unpack_packet can raise a ProtocolError if the packet is invalid. We want to catch that and continue listening for valid packets.
+            try:
+                (protocol_id, version, message_type, sequence_number,
+                 peer_id, payload_length, timestamp), payload = protocol.unpack_packet(msg)
+            except protocol.ProtocolError as exc:
+                print(f"CLIENT ID = {self.id}: dropped invalid packet from {address}: {exc}")
+                continue
 
             match message_type:
                 case protocol.MessageType.CHUNK_BITMAP:
                     if peer_id in self.peers_list:
-                        self.peers_list[peer_id].latest_bitmap = pickle.loads(msg[protocol.HEADER_SIZE:])
+                        self.peers_list[peer_id].latest_bitmap = protocol.unpack_bitmap(payload)
 
                 case protocol.MessageType.PEER_HEARTBEAT:
                     header = protocol.pack_header(1, protocol.MessageType.HEARTBEAT_ACK, 0, self.id, 0, protocol.delta(self.server_time))
@@ -169,7 +181,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                     print(f"CLIENT ID = {self.id}: received a HEARTBEAT from {peer_id}! ({time.ctime(time.time())})\n")
 
                 case protocol.MessageType.CHUNK_DATA:
-                    chunk_id, chunk = pickle.loads(msg[protocol.HEADER_SIZE:])
+                    chunk_id, chunk = pickle.loads(payload)
 
                     if not protocol.has(self.bitmap, chunk_id):
                         self.chunks[chunk_id] = chunk
@@ -181,12 +193,12 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
 
                     if self.bitmap.bit_count() == protocol.NUM_CHUNKS:
                         print(f"CLIENT ID = {self.id}: MAP completed! ({time.ctime(time.time())})\n")
-                        header = protocol.pack_header(1, protocol.MessageType.MAP_COMPLETE, sequence_number, self.id, 0, timestamp_delta= protocol.delta(self.server_time))
                         payload = pickle.dumps(self.compute_manifest_hash())
+                        header = protocol.pack_header(1, protocol.MessageType.MAP_COMPLETE, sequence_number, self.id, len(payload), timestamp_delta= protocol.delta(self.server_time))
                         client_socket.sendto((header + payload), (self.SERVER_IP, self.SERVER_PORT))
 
                 case protocol.MessageType.PEER_LIST:
-                    peer = pickle.loads(msg[protocol.HEADER_SIZE:])
+                    peer = pickle.loads(payload)
                     if peer.id in self.peers_list:
                         self.peers_list[peer.id].done = peer.done
                         self.peers_list[peer.id].latest_bitmap = peer.latest_bitmap
@@ -196,7 +208,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         print(f"CLIENT ID = {self.id}: received a new PEER {peer.id} from SERVER! ({time.ctime(time.time())})\n")
 
                 case protocol.MessageType.COMPLETE_ACK:
-                    is_valid = pickle.loads(msg[protocol.HEADER_SIZE:])
+                    is_valid = pickle.loads(payload)
                     if is_valid:
                         print(f"CLIENT ID = {self.id}: SERVER acknowledged MAP completion with a YES, QUITTING! ({time.ctime(time.time())})\n")
                         self.shutdown_event.set()
@@ -206,7 +218,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         self.remaining_chunks = set(range(protocol.NUM_CHUNKS))
                 
                 case protocol.MessageType.CHUNK_REQ:
-                    chunk_id = pickle.loads(msg[protocol.HEADER_SIZE:])
+                    chunk_id = pickle.loads(payload)
                     if protocol.has(self.bitmap, chunk_id):
                         chunk = self.chunks[chunk_id]
                         payload = pickle.dumps((chunk_id, chunk))
