@@ -34,6 +34,10 @@ def main():
     total_time = end_time - start_time
 
     print(f"All clients finished! Total time taken: {total_time:.4f} seconds.")
+    duplicate_count = sum(c.duplicate_count for c in clients) # this is to calculate the total number of duplicate chunks received by all clients #i changed this sai
+    valid_chunk_data_count = sum(c.valid_chunk_data_count for c in clients)  # this is to calculate the total number of valid CHUNK_DATA packets received by all clients #i changed this sai
+    duplicate_percent = 100 * duplicate_count / max(valid_chunk_data_count, 1)  # this is to calculate the percentage of duplicate chunks received by all clients, avoiding division by zero #i changed this sai
+    print(f"Duplicate chunks: {duplicate_count}; duplicate rate: {duplicate_percent:.2f}% of valid CHUNK_DATA packets.")  # this is to print the total number of duplicate chunks received by all clients and the percentage of duplicate chunks received by all clients #i changed this sai
 
 if __name__ == "__main__":
     main()
