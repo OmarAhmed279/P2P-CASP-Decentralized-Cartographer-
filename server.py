@@ -40,13 +40,13 @@ class Server:
                     expired.append(peer_id)  
             targets_by_peer = {peer_id: [peer.address for peer in self.peers_list.values() if peer.id != peer_id and not peer.done] for peer_id in expired} #this creates a dictionary where the keys are the expired peer IDs and the values are lists of addresses of remaining peers that are not done. This is used to notify remaining peers about the expired peers.
         for peer_id, targets in targets_by_peer.items():  
-            print(f"SERVER: peer {peer_id} timed out; notifying remaining peers")  
+            protocol.log(f"SERVER: peer {peer_id} timed out; notifying remaining peers")  
             header = protocol.pack_header(1, protocol.MessageType.LEAVE, 0, peer_id, 0, timestamp_delta=protocol.delta(self.server_time))  
             for target in targets:  
                 try: 
                     server_socket.sendto(header, target)
                 except OSError as exc: # checking for OSError because sendto can raise this exception if the socket is closed or there is a network error. We want to catch those and continue notifying other peers.
-                    print(f"SERVER: could not notify peer at {target}: {exc}")
+                    protocol.log(f"SERVER: could not notify peer at {target}: {exc}")
         return len(expired)
 
     def verify_client_manifest(self, client_manifest_hex: str):
@@ -67,7 +67,7 @@ class Server:
         self.server_time = protocol.now_ms()  #changed it to self.server_time = protocol.now_ms() instead of using ctypes.c_int32(int(time.time() * 1000)) because we are using regular integers now instead of ctypes
         server_socket.bind(('', self.SERVER_PORT))
         server_socket.settimeout(0.5)
-        print(f"SERVER: Listening on port {self.SERVER_PORT}. {(time.ctime(time.time()))}")
+        protocol.log(f"SERVER: Listening on port {self.SERVER_PORT}. {(time.ctime(time.time()))}")
         main_thread = threading.Thread(target=self.mainloop, args=(server_socket,))
         seeding_thread = threading.Thread(target=self.seedloop, args=(server_socket,))
         # Both loops run concurrently. Wait for them before closing the socket.
@@ -91,7 +91,7 @@ class Server:
             # Its count covers chunks, not header or serialized-message bytes.
 
             if not_sent_for > 5:
-                print("SERVER: haven't sent for 5 iterations, sleeping for a second.")
+                protocol.log("SERVER: haven't sent for 5 iterations, sleeping for a second.")
                 time.sleep(1)
                 not_sent_for = 0
             else:
@@ -110,7 +110,7 @@ class Server:
 
                 if peers and not active_peers: 
                     # Once every registered peer is marked done, stop both loops.
-                    print("SERVER: All clients finished! Shutting down server...")
+                    protocol.log("SERVER: All clients finished! Shutting down server...")
                     for peer in peers:  
                         for i in range(3):
                             header = protocol.pack_header(1, protocol.MessageType.LEAVE, 0, 0, 0, timestamp_delta= protocol.delta(self.server_time))
@@ -124,7 +124,7 @@ class Server:
                     continue
 
                 active_ids = [peer.id for peer in active_peers]
-                print(f"SERVER: current ACTIVE PEERS: {active_ids}")
+                protocol.log(f"SERVER: current ACTIVE PEERS: {active_ids}")
 
                 poorest_client = min(
                     active_peers,
@@ -169,8 +169,8 @@ class Server:
                 header = protocol.pack_header(1, protocol.MessageType.CHUNK_DATA, 0, 0, len(msg), timestamp_delta= protocol.delta(self.server_time))
                 server_socket.sendto(header + msg, peer.address)
                 sent_chunks[peer.id][chunk] = time.monotonic() # Record the send time for this chunk to this peer so it won't be resent too quickly.
-                print(f"SERVER: sent chunk {chunk} to poorest client {peer.id}")
-                print(f"{time.time_ns() - iteration_time} nanoseconds elapsed")
+                protocol.log(f"SERVER: sent chunk {chunk} to poorest client {peer.id}")
+                protocol.log(f"{time.time_ns() - iteration_time} nanoseconds elapsed")
                 #50kbps is 6250 byteps
                 #6250  -> 1sec
                 #payload -> ?sec
@@ -189,21 +189,21 @@ class Server:
             except socket.timeout:
                 continue
             except OSError as exc:
-                print(f"SERVER: socket error: {exc}")
+                protocol.log(f"SERVER: socket error: {exc}")
                 continue
             # Doing try except here because unpack_packet can raise a ProtocolError if the packet is invalid. We want to catch that and continue listening for valid packets.
             try:
                 (protocol_id, version, message_type, sequence_number,
                 peer_id, payload_length, timestamp), payload = protocol.unpack_packet(message)
             except protocol.ProtocolError as exc:
-                print(f"SERVER: dropped invalid packet from {address}: {exc}")
+                protocol.log(f"SERVER: dropped invalid packet from {address}: {exc}")
                 continue
-            print("SERVER: received a message from client!")
+            protocol.log("SERVER: received a message from client!")
 
             match message_type:
                 
                 case protocol.MessageType.JOIN:
-                    print("SERVER: peer has joined the server!")
+                    protocol.log("SERVER: peer has joined the server!")
 
                     with self.peer_lock: 
                         assigned_id = next((peer.id for peer in self.peers_list.values() if peer.address == address), None)  #this checks if the joining peer is already registered by looking for a peer with the same address in the peers_list. If found, assigned_id will be set to that peer's ID; otherwise, it will be None.
@@ -239,7 +239,7 @@ class Server:
 
                     server_socket.sendto(header + msg, address)
 
-                    print(f"SERVER: sent peer list to client {assigned_id}!")
+                    protocol.log(f"SERVER: sent peer list to client {assigned_id}!")
 
                 case protocol.MessageType.LEAVE:  
                     with self.peer_lock: 
@@ -263,13 +263,13 @@ class Server:
                         if known_peer:  
                             self.peer_last_seen[peer_id] = time.monotonic()
                     if not known_peer: 
-                        print(f"SERVER: ignored MAP_COMPLETE from unknown peer {peer_id}") # this should not happen, but if it does, we ignore the message.
+                        protocol.log(f"SERVER: ignored MAP_COMPLETE from unknown peer {peer_id}") # this should not happen, but if it does, we ignore the message.
                         continue 
                     manifest = pickle.loads(payload)
                     is_valid = self.verify_client_manifest(manifest)
                     if is_valid:
                         payload = pickle.dumps(is_valid)
-                        print(f"SERVER: Client {peer_id} has completed the map!")
+                        protocol.log(f"SERVER: Client {peer_id} has completed the map!")
                         with self.peer_lock:
                             completed_peer = self.peers_list[peer_id]
                             completed_peer.done = True
@@ -290,7 +290,7 @@ class Server:
                     try:  
                         bitmap = protocol.unpack_bitmap(payload)
                     except (ValueError, TypeError) as exc: # checking for ValueError and TypeError because unpack_bitmap can raise these exceptions if the payload is malformed or not a valid bitmap. We want to catch those and continue listening for valid packets.
-                        print(f"SERVER: dropped malformed bitmap from peer {peer_id}: {exc}") 
+                        protocol.log(f"SERVER: dropped malformed bitmap from peer {peer_id}: {exc}") 
                         continue 
                     with self.peer_lock:  
                         if peer_id in self.peers_list:  

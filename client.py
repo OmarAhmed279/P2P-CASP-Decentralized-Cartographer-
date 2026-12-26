@@ -28,7 +28,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         self.heartbeat_sequence = 0
         self.shutdown_event = threading.Event()
         self.done_event = threading.Event()
-        self.server_time = int(time.time() * 1000)  # Store the server time in milliseconds
+        self.server_time = -1  #TODO: check if this is needed, if not remove it 
         self.chunks_req = {}
         self.last_heard = {}
         self.RTT_WAIT: float = 0.5 #it was 2 before which made discovering dead pear last for 6 seconds 
@@ -89,7 +89,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
             try:
                 msg = protocol.pack_header(1, protocol.MessageType.JOIN, 0, 999, 0, timestamp_delta= protocol.delta(self.server_time))  #client hasn't been assigned an id yet so id = 999
                 client_socket.sendto(msg, (self.SERVER_IP, self.SERVER_PORT))
-                print(f"CLIENT ID = {self.id}: sent JOIN message to SERVER:({self.SERVER_IP}:{self.SERVER_PORT})! ({time.ctime(time.time())})\n")
+                protocol.log(f"CLIENT ID = {self.id}: sent JOIN message to SERVER:({self.SERVER_IP}:{self.SERVER_PORT})! ({time.ctime(time.time())})\n")
                 msg, address = client_socket.recvfrom(1200)
             except socket.timeout:
                 if tries <10:
@@ -98,13 +98,13 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 else:
                     client_socket.close()
                     return
-            print(f"CLIENT ID = {self.id}: received a message from SERVER! ({time.ctime(time.time())})\n")
+            protocol.log(f"CLIENT ID = {self.id}: received a message from SERVER! ({time.ctime(time.time())})\n")
 
             # Doing try except here because unpack_packet can raise a ProtocolError if the packet is invalid. We want to catch that and continue listening for valid packets.
             try:
                 (protocol_id, version, message_type, sequence_number,peer_id, payload_length, timestamp), payload = protocol.unpack_packet(msg)
             except protocol.ProtocolError as exc:
-                print(f"CLIENT ID = {self.id}: dropped invalid packet from {address}: {exc}")
+                protocol.log(f"CLIENT ID = {self.id}: dropped invalid packet from {address}: {exc}")
                 continue
             
             if message_type == protocol.MessageType.PEER_LIST:
@@ -120,13 +120,13 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
 
                 # Validate that the assigned ID exists in the registry.
                 if assigned_id not in received:
-                    print("CLIENT: invalid assigned ID received from SERVER!")
+                    protocol.log("CLIENT: invalid assigned ID received from SERVER!")
                     continue
 
                 self.peers_list = received
                 self.id = assigned_id
 
-                print(
+                protocol.log(
                     f"CLIENT ID = {self.id}: received a PEER LIST "
                     f"from SERVER! ({time.ctime(time.time())})\n"
                     f"{self.peers_list}"
@@ -152,7 +152,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         req_thread.join()
         client_socket.close()
         
-        print(f"CLIENT ID = {self.id} ID = {self.id}: Shutting down, I am finished! ({time.ctime(time.time())})\n")
+        protocol.log(f"CLIENT ID = {self.id} ID = {self.id}: Shutting down, I am finished! ({time.ctime(time.time())})\n")
 
     def request(self, client_socket):
         while True:             # doneTODO for ABDO : this one just for loops nonstop and it will "flood" and req all chunks again and again
@@ -194,7 +194,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 self.chunks_req[chunk_id] = time.perf_counter()
 
 
-                print(
+                protocol.log(
                     f"CLIENT ID = {self.id}: sent a REQUEST to peer "
                     f"{selected_peer.id} for chunk {chunk_id} "
                     f"(RTT={selected_peer.latest_rtt * 1000:.2f} ms, "
@@ -204,7 +204,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 )
 
             if self.bitmap.bit_count() == protocol.NUM_CHUNKS and not self.shutdown_event.is_set():
-                print(f"CLIENT ID = {self.id}: MAP completed! ({time.ctime(time.time())})\n")
+                protocol.log(f"CLIENT ID = {self.id}: MAP completed! ({time.ctime(time.time())})\n")
                 payload = pickle.dumps(self.compute_manifest_hash())
                 header = protocol.pack_header(1, protocol.MessageType.MAP_COMPLETE, 0, self.id, len(payload), timestamp_delta= protocol.delta(self.server_time))
                 client_socket.sendto((header + payload), (self.SERVER_IP, self.SERVER_PORT))
@@ -271,7 +271,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         self.heartbeat_results.setdefault(
                             peer.id, deque(maxlen=20)
                         ).append(False)
-                    print(f"CLIENT ID = {self.id}: heartbeat send to peer "
+                    protocol.log(f"CLIENT ID = {self.id}: heartbeat send to peer "
                           f"{peer.id} failed: {exc}")
 
             if self.shutdown_event.wait(self.RTT_WAIT):
@@ -302,7 +302,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
             try:
                 (protocol_id, version, message_type, sequence_number, peer_id, payload_length, timestamp), payload = protocol.unpack_packet(msg)
             except protocol.ProtocolError as exc:
-                print(f"CLIENT ID = {self.id}: dropped invalid packet from {address}: {exc}")
+                protocol.log(f"CLIENT ID = {self.id}: dropped invalid packet from {address}: {exc}")
                 continue
 
             match message_type:
@@ -325,7 +325,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         timestamp_delta=protocol.delta(self.server_time)
                     )
                     client_socket.sendto(header, address)
-                    print(f"CLIENT ID = {self.id}: received a HEARTBEAT from {peer_id}! ({time.ctime(time.time())})\n")
+                    protocol.log(f"CLIENT ID = {self.id}: received a HEARTBEAT from {peer_id}! ({time.ctime(time.time())})\n")
 
                 case protocol.MessageType.CHUNK_DATA:
                     chunk_id, chunk = pickle.loads(payload)
@@ -336,7 +336,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         self.remaining_chunks.discard(chunk_id)
                         if chunk_id in self.chunks_req.keys():
                             self.chunks_req.pop(chunk_id)
-                        print(f"CLIENT ID = {self.id}: Received CHUNK: {chunk_id} from {peer_id if peer_id != 0 else 'SERVER'}! ({time.ctime(time.time())})\n")
+                        protocol.log(f"CLIENT ID = {self.id}: Received CHUNK: {chunk_id} from {peer_id if peer_id != 0 else 'SERVER'}! ({time.ctime(time.time())})\n")
 
 
                 case protocol.MessageType.PEER_LIST:
@@ -346,20 +346,20 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                     if peer.id in self.peers_list:
                         self.peers_list[peer.id].done = peer.done
                         self.peers_list[peer.id].latest_bitmap = peer.latest_bitmap
-                        print(f"CLIENT ID = {self.id}: received an old PEER {peer.id} from SERVER! SETTING IT TO DONE!({time.ctime(time.time())})\n")
+                        protocol.log(f"CLIENT ID = {self.id}: received an old PEER {peer.id} from SERVER! SETTING IT TO DONE!({time.ctime(time.time())})\n")
                     else:
                         self.peers_list[peer.id] = peer
-                        print(f"CLIENT ID = {self.id}: received a new PEER {peer.id} from SERVER! ({time.ctime(time.time())})\n")
+                        protocol.log(f"CLIENT ID = {self.id}: received a new PEER {peer.id} from SERVER! ({time.ctime(time.time())})\n")
                     self.last_heard[peer.id] = time.perf_counter() # this is used to track when we last heard from each peer, for RTT and liveness checks
 
                 case protocol.MessageType.COMPLETE_ACK:
                     is_valid = pickle.loads(payload)
                     if is_valid:
-                        print(f"CLIENT ID = {self.id}: SERVER acknowledged MAP completion with a YES! ({time.ctime(time.time())})\n")
+                        protocol.log(f"CLIENT ID = {self.id}: SERVER acknowledged MAP completion with a YES! ({time.ctime(time.time())})\n")
                         self.done_event.set()
                         self.last_req_time = time.perf_counter()
                     else:
-                        print(f"CLIENT ID = {self.id}: SERVER acknowledged MAP completion with a NO, RESTARTING! ({time.ctime(time.time())})\n")
+                        protocol.log(f"CLIENT ID = {self.id}: SERVER acknowledged MAP completion with a NO, RESTARTING! ({time.ctime(time.time())})\n")
                         self.chunks.clear()
                         self.remaining_chunks = set(range(protocol.NUM_CHUNKS))
                         self.bitmap = 0
@@ -373,7 +373,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         payload = pickle.dumps((chunk_id, chunk))
                         header = protocol.pack_header(1, protocol.MessageType.CHUNK_DATA, sequence_number,self.id, len(payload), timestamp_delta= protocol.delta(self.server_time))
                         client_socket.sendto(header + payload, address)
-                    print(f"CLIENT ID = {self.id}: received a REQUEST from {peer_id} for CHUNK: {chunk_id}! ({time.ctime(time.time())})\n")
+                    protocol.log(f"CLIENT ID = {self.id}: received a REQUEST from {peer_id} for CHUNK: {chunk_id}! ({time.ctime(time.time())})\n")
                     
 
                 case protocol.MessageType.HEARTBEAT_ACK:
@@ -413,7 +413,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                             self.heartbeat_results.pop(peer_id, None)  
                             for probe in [probe for probe in self.ping_sent if probe[0] == peer_id]:  
                                 self.ping_sent.pop(probe, None)  
-                        print(f"CLIENT ID = {self.id}: removed departed peer {peer_id}")  # this is to clean up any state associated with the departed peer, so we don't keep trying to send heartbeats or requests to it.
+                        protocol.log(f"CLIENT ID = {self.id}: removed departed peer {peer_id}")  # this is to clean up any state associated with the departed peer, so we don't keep trying to send heartbeats or requests to it.
 
 if __name__ == "__main__":
     client = Client('127.0.0.1', 8000)
