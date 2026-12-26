@@ -1,0 +1,457 @@
+SERVER: Listening on port 8000. Sat Dec 26 02:36:01 2026
+SERVER: received a message from client!
+SERVER: peer has joined the server!
+SERVER: peers list was sent!
+SERVER: received a message from client!
+SERVER: sent chunk 0 to poorest client 1
+SERVER: sent chunk 1 to poorest client 1
+SERVER: sent chunk 2 to poorest client 1
+SERVER: sent chunk 3 to poorest client 1
+SERVER: sent chunk 4 to poorest client 1
+SERVER: sent chunk 5 to poorest client 1
+SERVER: sent chunk 6 to poorest client 1
+SERVER: sent chunk 7 to poorest client 1
+SERVER: sent chunk 8 to poorest client 1
+SERVER: sent chunk 9 to poorest client 1
+SERVER: sent chunk 10 to poorest client 1
+SERVER: sent chunk 11 to poorest client 1
+SERVER: sent chunk 12 to poorest client 1
+SERVER: sent chunk 13 to poorest client 1
+SERVER: sent chunk 14 to poorest client 1
+SERVER: sent chunk 15 to poorest client 1
+SERVER: sent chunk 16 to poorest client 1
+SERVER: sent chunk 17 to poorest client 1
+SERVER: sent chunk 18 to poorest client 1
+SERVER: sent chunk 19 to poorest client 1
+SERVER: sent chunk 20 to poorest client 1
+SERVER: received a message from client!
+SERVER: sent chunk 21 to poorest client 1
+SERVER: sent chunk 22 to poorest client 1
+SERVER: sent chunk 23 to poorest client 1
+SERVER: sent chunk 24 to poorest client 1
+SERVER: sent chunk 25 to poorest client 1
+SERVER: sent chunk 26 to poorest client 1
+SERVER: sent chunk 27 to poorest client 1
+SERVER: sent chunk 28 to poorest client 1
+SERVER: received a message from client!
+SERVER: peer has joined the server!
+SERVER: peers list was sent!
+SERVER: sent chunk 29 to poorest client 1
+SERVER: sent chunk 30 to poorest client 1
+SERVER: sent chunk 31 to poorest client 1
+SERVER: sent chunk 32 to poorest client 1
+SERVER: sent chunk 33 to poorest client 1
+SERVER: sent chunk 34 to poorest client 1
+SERVER: sent chunk 35 to poorest client 1
+SERVER: sent chunk 36 to poorest client 1
+SERVER: received a message from client!SERVER: sent chunk 37 to poorest client 1
+
+SERVER: sent chunk 38 to poorest client 1
+SERVER: sent chunk 39 to poorest client 1
+SERVER: sent chunk 40 to poorest client 1
+SERVER: sent chunk 41 to poorest client 1
+SERVER: sent chunk 42 to poorest client 1
+SERVER: sent chunk 43 to poorest client 1
+SERVER: sent chunk 44 to poorest client 1
+SERVER: sent chunk 45 to poorest client 1
+SERVER: sent chunk 46 to poorest client 1
+SERVER: received a message from client!
+SERVER: sent chunk 47 to poorest client 1
+SERVER: sent chunk 48 to poorest client 2
+SERVER: sent chunk 49 to poorest client 2
+SERVER: sent chunk 50 to poorest client 2
+SERVER: sent chunk 51 to poorest client 2
+SERVER: sent chunk 52 to poorest client 2
+SERVER: sent chunk 53 to poorest client 2
+SERVER: sent chunk 54 to poorest client 2
+SERVER: sent chunk 55 to poorest client 2
+SERVER: sent chunk 56 to poorest client 2
+SERVER: sent chunk 57 to poorest client 2
+SERVER: sent chunk 58 to poorest client 2
+SERVER: received a message from client!
+SERVER: sent chunk 59 to poorest client 2
+SERVER: sent chunk 60 to poorest client 2
+SERVER: sent chunk 61 to poorest client 2
+SERVER: sent chunk 62 to poorest client 2
+SERVER: sent chunk 63 to poorest client 2
+SERVER: received a message from client!
+SERVER: peer has joined the server!
+SERVER: peers list was sent!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: sent chunk 64 to poorest client 2
+SERVER: sent chunk 65 to poorest client 3
+SERVER: sent chunk 66 to poorest client 3
+SERVER: sent chunk 67 to poorest client 3
+SERVER: sent chunk 68 to poorest client 3
+SERVER: sent chunk 69 to poorest client 3
+SERVER: sent chunk 70 to poorest client 3
+SERVER: sent chunk 71 to poorest client 3
+SERVER: sent chunk 72 to poorest client 3
+SERVER: sent chunk 73 to poorest client 3
+SERVER: sent chunk 74 to poorest client 3
+SERVER: sent chunk 75 to poorest client 3
+SERVER: sent chunk 76 to poorest client 3
+SERVER: received a message from client!
+SERVER: sent chunk 77 to poorest client 3
+SERVER: sent chunk 78 to poorest client 3
+SERVER: sent chunk 79 to poorest client 3
+SERVER: received a message from client!
+SERVER: sent chunk 80 to poorest client 3
+SERVER: received a message from client!
+SERVER: sent chunk 81 to poorest client 3
+SERVER: sent chunk 82 to poorest client 3
+SERVER: sent chunk 83 to poorest client 3
+SERVER: sent chunk 84 to poorest client 3
+SERVER: sent chunk 85 to poorest client 3
+SERVER: sent chunk 86 to poorest client 3
+SERVER: sent chunk 87 to poorest client 3
+SERVER: sent chunk 88 to poorest client 3
+SERVER: sent chunk 89 to poorest client 3
+SERVER: sent chunk 90 to poorest client 3
+SERVER: sent chunk 91 to poorest client 3
+SERVER: received a message from client!
+SERVER: sent chunk 92 to poorest client 3
+SERVER: sent chunk 93 to poorest client 3
+SERVER: received a message from client!
+SERVER: peer has joined the server!
+SERVER: peers list was sent!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: sent chunk 94 to poorest client 3
+SERVER: sent chunk 95 to poorest client 4
+SERVER: sent chunk 96 to poorest client 4
+SERVER: sent chunk 97 to poorest client 4
+SERVER: sent chunk 98 to poorest client 4
+SERVER: sent chunk 99 to poorest client 4
+SERVER: sent chunk 100 to poorest client 4
+SERVER: sent chunk 101 to poorest client 4
+SERVER: sent chunk 102 to poorest client 4
+SERVER: sent chunk 103 to poorest client 4
+SERVER: sent chunk 104 to poorest client 4
+SERVER: received a message from client!
+SERVER: sent chunk 105 to poorest client 4
+SERVER: sent chunk 106 to poorest client 4
+SERVER: sent chunk 107 to poorest client 4
+SERVER: sent chunk 108 to poorest client 4
+SERVER: sent chunk 109 to poorest client 4
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: sent chunk 110 to poorest client 4
+SERVER: sent chunk 111 to poorest client 4
+SERVER: received a message from client!
+SERVER: sent chunk 112 to poorest client 4
+SERVER: sent chunk 113 to poorest client 4
+SERVER: sent chunk 114 to poorest client 4
+SERVER: sent chunk 115 to poorest client 4
+SERVER: sent chunk 116 to poorest client 4
+SERVER: sent chunk 117 to poorest client 4
+SERVER: sent chunk 118 to poorest client 4
+SERVER: sent chunk 119 to poorest client 4
+SERVER: sent chunk 120 to poorest client 4
+SERVER: sent chunk 121 to poorest client 4
+SERVER: sent chunk 122 to poorest client 4
+SERVER: sent chunk 123 to poorest client 4
+SERVER: sent chunk 124 to poorest client 4
+SERVER: sent chunk 125 to poorest client 4
+SERVER: sent chunk 126 to poorest client 4
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: sent chunk 127 to poorest client 4
+SERVER: sent chunk 128 to poorest client 4
+SERVER: sent chunk 129 to poorest client 4
+SERVER: received a message from client!
+SERVER: sent chunk 130 to poorest client 4
+SERVER: sent chunk 131 to poorest client 4
+SERVER: received a message from client!
+SERVER: sent chunk 132 to poorest client 4
+SERVER: sent chunk 133 to poorest client 3
+SERVER: sent chunk 134 to poorest client 3
+SERVER: sent chunk 135 to poorest client 3
+SERVER: sent chunk 136 to poorest client 3
+SERVER: sent chunk 137 to poorest client 3
+SERVER: sent chunk 138 to poorest client 3
+SERVER: sent chunk 139 to poorest client 3
+SERVER: sent chunk 140 to poorest client 3
+SERVER: sent chunk 141 to poorest client 3
+SERVER: sent chunk 142 to poorest client 3
+SERVER: sent chunk 143 to poorest client 3
+SERVER: received a message from client!
+SERVER: sent chunk 144 to poorest client 3
+SERVER: sent chunk 145 to poorest client 3
+SERVER: sent chunk 146 to poorest client 3
+SERVER: sent chunk 147 to poorest client 3
+SERVER: sent chunk 148 to poorest client 3
+SERVER: received a message from client!
+SERVER: sent chunk 149 to poorest client 3
+SERVER: sent chunk 150 to poorest client 3
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: sent chunk 151 to poorest client 3
+SERVER: sent chunk 152 to poorest client 3
+SERVER: sent chunk 153 to poorest client 3
+SERVER: sent chunk 154 to poorest client 3
+SERVER: sent chunk 155 to poorest client 3
+SERVER: sent chunk 156 to poorest client 3
+SERVER: sent chunk 157 to poorest client 3
+SERVER: sent chunk 158 to poorest client 3
+SERVER: sent chunk 159 to poorest client 3
+SERVER: sent chunk 160 to poorest client 3
+SERVER: sent chunk 161 to poorest client 3
+SERVER: sent chunk 162 to poorest client 3
+SERVER: sent chunk 163 to poorest client 3
+SERVER: sent chunk 164 to poorest client 3
+SERVER: received a message from client!
+SERVER: sent chunk 165 to poorest client 3
+SERVER: sent chunk 166 to poorest client 3
+SERVER: received a message from client!
+SERVER: sent chunk 167 to poorest client 3
+SERVER: sent chunk 168 to poorest client 3
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: sent chunk 169 to poorest client 3
+SERVER: sent chunk 170 to poorest client 4
+SERVER: sent chunk 171 to poorest client 4
+SERVER: sent chunk 172 to poorest client 4
+SERVER: sent chunk 173 to poorest client 4
+SERVER: sent chunk 174 to poorest client 4
+SERVER: sent chunk 175 to poorest client 4
+SERVER: sent chunk 176 to poorest client 4
+SERVER: sent chunk 177 to poorest client 4
+SERVER: sent chunk 178 to poorest client 4
+SERVER: sent chunk 179 to poorest client 4
+SERVER: sent chunk 180 to poorest client 4
+SERVER: sent chunk 181 to poorest client 4
+SERVER: sent chunk 182 to poorest client 4
+SERVER: received a message from client!
+SERVER: sent chunk 183 to poorest client 4
+SERVER: sent chunk 184 to poorest client 4
+SERVER: sent chunk 185 to poorest client 4
+SERVER: received a message from client!
+SERVER: sent chunk 186 to poorest client 4
+SERVER: sent chunk 187 to poorest client 4
+SERVER: sent chunk 188 to poorest client 4
+SERVER: sent chunk 189 to poorest client 4
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: sent chunk 190 to poorest client 4
+SERVER: sent chunk 191 to poorest client 3
+SERVER: sent chunk 192 to poorest client 3
+SERVER: sent chunk 193 to poorest client 3
+SERVER: sent chunk 194 to poorest client 3
+SERVER: sent chunk 195 to poorest client 3
+SERVER: sent chunk 196 to poorest client 3
+SERVER: sent chunk 197 to poorest client 3
+SERVER: sent chunk 198 to poorest client 3
+SERVER: sent chunk 199 to poorest client 3
+SERVER: sent chunk 200 to poorest client 3
+SERVER: sent chunk 201 to poorest client 3
+SERVER: sent chunk 202 to poorest client 3
+SERVER: sent chunk 203 to poorest client 3
+SERVER: received a message from client!
+SERVER: received a message from client!SERVER: sent chunk 204 to poorest client 3
+
+SERVER: sent chunk 205 to poorest client 3
+SERVER: sent chunk 206 to poorest client 3
+SERVER: sent chunk 207 to poorest client 3
+SERVER: sent chunk 208 to poorest client 3
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: sent chunk 209 to poorest client 3
+SERVER: sent chunk 210 to poorest client 4
+SERVER: sent chunk 211 to poorest client 4
+SERVER: sent chunk 212 to poorest client 4
+SERVER: sent chunk 213 to poorest client 4
+SERVER: sent chunk 214 to poorest client 4
+SERVER: sent chunk 215 to poorest client 4
+SERVER: sent chunk 216 to poorest client 4
+SERVER: sent chunk 217 to poorest client 4
+SERVER: sent chunk 218 to poorest client 4
+SERVER: sent chunk 219 to poorest client 4
+SERVER: sent chunk 220 to poorest client 4
+SERVER: sent chunk 221 to poorest client 4
+SERVER: received a message from client!
+SERVER: sent chunk 222 to poorest client 4
+SERVER: sent chunk 223 to poorest client 4
+SERVER: sent chunk 224 to poorest client 4
+SERVER: sent chunk 225 to poorest client 4SERVER: received a message from client!
+
+SERVER: sent chunk 226 to poorest client 4
+SERVER: sent chunk 227 to poorest client 4
+SERVER: sent chunk 228 to poorest client 4
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: sent chunk 229 to poorest client 4
+SERVER: sent chunk 230 to poorest client 3
+SERVER: sent chunk 231 to poorest client 3
+SERVER: sent chunk 232 to poorest client 3
+SERVER: sent chunk 233 to poorest client 3
+SERVER: sent chunk 234 to poorest client 3
+SERVER: sent chunk 235 to poorest client 3
+SERVER: sent chunk 236 to poorest client 3
+SERVER: sent chunk 237 to poorest client 3
+SERVER: sent chunk 238 to poorest client 3
+SERVER: sent chunk 239 to poorest client 3
+SERVER: sent chunk 240 to poorest client 3
+SERVER: sent chunk 241 to poorest client 3
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: sent chunk 242 to poorest client 3
+SERVER: sent chunk 243 to poorest client 3
+SERVER: sent chunk 244 to poorest client 3
+SERVER: sent chunk 245 to poorest client 3
+SERVER: sent chunk 246 to poorest client 3
+SERVER: sent chunk 247 to poorest client 3
+SERVER: received a message from client!
+SERVER: sent chunk 248 to poorest client 3
+SERVER: received a message from client!
+SERVER: sent chunk 249 to poorest client 4
+SERVER: sent chunk 250 to poorest client 4
+SERVER: sent chunk 251 to poorest client 4
+SERVER: sent chunk 252 to poorest client 4
+SERVER: sent chunk 253 to poorest client 4
+SERVER: sent chunk 254 to poorest client 4
+SERVER: sent chunk 255 to poorest client 4
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: Client 3 has completed the map!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: Client 4 has completed the map!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: peer 3 left after completing; 3 peer(s) remain
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: Client 1 has completed the map!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: peer 1 left after completing; 2 peer(s) remain
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: Client 2 has completed the map!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: peer 4 left after completing; 1 peer(s) remain
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: received a message from client!
+SERVER: peer 2 left after completing; 0 peer(s) remain
+SERVER: All clients finished! Shutting down server...
+SERVER: received a message from client!

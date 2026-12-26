@@ -1,0 +1,62 @@
+{
+  "role": "client-2",
+  "sent_packets": 501,
+  "received_packets": 543,
+  "bytes_sent": 22290,
+  "bytes_received": 25439,
+  "signaling_bytes_sent": 2992,
+  "signaling_bytes_received": 2244,
+  "signaling_bytes_total": 5236,
+  "chunk_payload_bytes_sent": 13440,
+  "chunk_payload_bytes_received": 16384,
+  "chunk_payload_bytes_total": 29824,
+  "chunk_packets_sent": 210,
+  "chunk_packets_received": 256,
+  "chunks_received_from_server": 55,
+  "chunks_received_from_peer": 201,
+  "chunks_received_total": 256,
+  "p2p_transfer_ratio": 0.78515625,
+  "duplicate_chunk_count": 0,
+  "duplicate_chunk_ratio": 0.0,
+  "signaling_overhead_ratio": 0.17556330472103004,
+  "invalid_packets_received": 0,
+  "bytes_sent_by_type": {
+    "JOIN": 12,
+    "PEER_HEARTBEAT": 156,
+    "CHUNK_BITMAP": 2728,
+    "CHUNK_REQ": 2814,
+    "HEARTBEAT_ACK": 108,
+    "CHUNK_DATA": 16380,
+    "MAP_COMPLETE": 44,
+    "LEAVE": 48
+  },
+  "bytes_received_by_type": {
+    "PEER_LIST": 96,
+    "HEARTBEAT_ACK": 156,
+    "CHUNK_DATA": 19968,
+    "CHUNK_BITMAP": 1980,
+    "PEER_UPDATE": 106,
+    "PEER_HEARTBEAT": 108,
+    "CHUNK_REQ": 2940,
+    "COMPLETE_ACK": 13,
+    "LEAVE": 72
+  },
+  "client_id": 2,
+  "completion_time_ms": 3399.517600017134,
+  "mean_rtt_per_peer_ms": {
+    "1": 4.257,
+    "3": 1.702,
+    "4": 1.22
+  },
+  "mean_rtt_ms_overall": 2.393,
+  "heartbeat_loss_rate_per_peer": {
+    "1": 0.0,
+    "3": 0.0,
+    "4": 0.0
+  },
+  "map_complete_acknowledged": true,
+  "remaining_chunks": 0,
+  "node": "client-2",
+  "process_started_at": 290954.7977384,
+  "process_finished_at": 290959.3199613
+}

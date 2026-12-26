@@ -1,0 +1,1506 @@
+CLIENT ID = -1: sent JOIN message to SERVER:(127.0.0.1:8000)! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a PEER LIST from SERVER! (Sat Dec 26 02:36:38 2026)
+{1: <peer_details.peer_details object at 0x00000285A4D59D30>, 2: <peer_details.peer_details object at 0x00000285A4D37890>, 3: <peer_details.peer_details object at 0x00000285A4D379D0>}
+CLIENT ID = 3: Received CHUNK: 56 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 57 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 58 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 59 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 60 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 61 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 62 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 63 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 64 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 65 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 66 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 67 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 68 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 69 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 70 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 71 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 0! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 1! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a HEARTBEAT from 1! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 2! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 3! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 4! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 72 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 73 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 74 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 75 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 76 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a PEER UPDATE for 4 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received an old PEER 4 from SERVER! SETTING IT TO DONE=False!(Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a HEARTBEAT from 4! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 77 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 56! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 57! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 58! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 59! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 60! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 61! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 62! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 63! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 64! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 65! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 66! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 67! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 68! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 69! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 70! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 71! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 72! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 0 from 1! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 1 from 1! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 2 from 1! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 5! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 6! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 3 from 1! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 7! (Sat Dec 26 02:36:38 2026)
+CLIENT ID = 3: received a REQUEST from 1 for CHUNK: 58! (Sat Dec 26 02:36:38 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 4 from 1! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 8! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 1 for CHUNK: 60! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 1 for CHUNK: 56! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 1 for CHUNK: 57! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 9! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 1 for CHUNK: 59! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 0! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 1! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 2! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 3! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 4! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 73! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 74! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 75! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 76! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 77! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 97 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 98 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 99 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 100 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 8 from 1! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 7 from 1! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 10! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 11! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 9 from 1! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 5 from 1! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 101 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 102 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 12! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 103 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 13! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 6 from 1! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 14! (Sat Dec 26 02:36:38 2026)
+CLIENT ID = 3: Received CHUNK: 104 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 105 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 106 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 107 from SERVER! (Sat Dec 26 02:36:38 2026)
+
+CLIENT ID = 3: Received CHUNK: 108 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 109 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 110 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: received a HEARTBEAT from 2! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 111 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 112 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 113 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 114 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 115 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 116 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 117 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 11 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 118 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 15! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 10 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 16! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 119 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 12 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 17! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 120 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 13 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 14 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 18! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 121 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 19! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 122 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 123 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 124 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 125 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 126 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 15 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 20! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 16 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 17 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 21! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 22! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 18 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 23! (Sat Dec 26 02:36:39 2026)
+CLIENT ID = 3: Received CHUNK: 19 from 1! (Sat Dec 26 02:36:39 2026)
+
+
+CLIENT ID = 3: sent a REQUEST to 1 for 24! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: received a HEARTBEAT from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: received a HEARTBEAT from 4! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 21 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 25! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 20 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 26! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 24 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 22 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 155 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 27! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 23 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 28! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 156 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 29! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 157 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 158 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 159 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 160 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 161 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 162 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 163 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 15! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 16! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 164 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 165 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 166 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 167 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 168 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 169 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 25 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 17! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 18! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 19! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 29 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 30! (Sat Dec 26 02:36:39 2026)
+CLIENT ID = 3: Received CHUNK: 170 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 171 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 31! (Sat Dec 26 02:36:39 2026)
+CLIENT ID = 3: Received CHUNK: 28 from 1! (Sat Dec 26 02:36:39 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 27 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 172 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 26 from 1! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 32! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 33! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 173 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 34! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 174 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 175 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 176 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 177 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 178 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 179 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 180 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 181 from SERVER! (Sat Dec 26 02:36:39 2026)
+
+CLIENT ID = 3: Received CHUNK: 182 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 183 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 184 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 22! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: received a HEARTBEAT from 2! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 23! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 30 from 1! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 24! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 31 from 1! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 32 from 1! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 35! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 36! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 37! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 33 from 1! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 34 from 1! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 38! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 39! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 35 from 1! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 36 from 1! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 25! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 40! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 1 for 41! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 26! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 27! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 39 from 1! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 37 from 1! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 38 from 1! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 2 for 42! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 2 for 43! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 2 for 44! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 213 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: received a HEARTBEAT from 1! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 214 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 215 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 216 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 217 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 218 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 41 from 1! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 2 for 45! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 31! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 219 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 220 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 40 from 1! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 32! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 2 for 46! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 221 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 222 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: received a HEARTBEAT from 4! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 42 from 2! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 2 for 47! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 44 from 2! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 43 from 2! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 2 for 48! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 2 for 49! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 233 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 45 from 2! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 234 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 2 for 50! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 35! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 235 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 236 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 237 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 36! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 238 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 239 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 46 from 2! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 2 for 51! (Sat Dec 26 02:36:40 2026)
+CLIENT ID = 3: Received CHUNK: 240 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 241 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 48 from 2! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 242 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 47 from 2! (Sat Dec 26 02:36:40 2026)
+CLIENT ID = 3: sent a REQUEST to 2 for 52! (Sat Dec 26 02:36:40 2026)
+
+
+CLIENT ID = 3: sent a REQUEST to 2 for 53! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 49 from 2! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 2 for 54! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 50 from 2! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: sent a REQUEST to 2 for 55! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 252 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 253 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 254 from SERVER! (Sat Dec 26 02:36:40 2026)
+
+CLIENT ID = 3: Received CHUNK: 255 from SERVER! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a HEARTBEAT from 2! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 51 from 2! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 52 from 2! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 78! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 78 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 79! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 80! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 79 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 80 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 81! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 82! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 54 from 2! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 81 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 82 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 83! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 84! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 83 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 53 from 2! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 85! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 84 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 85 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 86! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 87! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 86 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 88! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 89! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 87 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 88 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 89 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 90! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 91! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 97! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 90 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 91 from 4! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: sent a REQUEST to 4 for 92! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: sent a REQUEST to 4 for 93! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: Received CHUNK: 92 from 4! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 93 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 98! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 94! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: Received CHUNK: 55 from 2! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: sent a REQUEST to 4 for 95! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 99! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 96! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: Received CHUNK: 94 from 4! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 95 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 127! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: Received CHUNK: 96 from 4! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 127 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 128! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 100! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: sent a REQUEST to 4 for 129! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 101! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 128 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 130! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: Received CHUNK: 129 from 4! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 130 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 131! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 132! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 131 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 132 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 102! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 133! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 103! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 104! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 134! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: Received CHUNK: 133 from 4! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: sent a REQUEST to 4 for 135! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 105! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 134 from 4! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: sent a REQUEST to 4 for 136! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: sent a REQUEST to 4 for 137! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 135 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 136 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 137 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 138! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 106! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 139! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 107! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: sent a REQUEST to 4 for 140! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 138 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 141! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 108! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 139 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 142! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 109! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 140 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 141 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 142 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 143! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 144! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 145! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 110! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 146! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 111! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 143 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 147! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 144 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 112! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 145 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 113! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 146 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 147 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 148! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 114! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 148 from 4! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 115! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 149! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 150! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 116! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 151! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 117! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 149 from 4! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: sent a REQUEST to 4 for 152! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 150 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 151 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 152 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 153! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 154! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 118! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 185! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 119! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 153 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 186! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 120! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 154 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 187! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 121! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 185 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 186 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 187 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 188! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 122! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 189! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 123! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 190! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 188 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 191! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 124! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: sent a REQUEST to 4 for 192! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 125! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 189 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 190 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 191 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 192 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 193! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 126! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 155! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 194! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 156! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: sent a REQUEST to 4 for 195! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 157! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 193 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 196! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 194 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 197! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: Received CHUNK: 195 from 4! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 196 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 197 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 198! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 158! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: sent a REQUEST to 4 for 199! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: sent a REQUEST to 4 for 200! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 159! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 198 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 201! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 160! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 202! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 161! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 199 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 200 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 201 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 202 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 203! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 204! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 205! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 162! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 203 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 206! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 163! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 207! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 164! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 204 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 165! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 205 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 206 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 207 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 208! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 166! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: sent a REQUEST to 4 for 209! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 167! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 210! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 168! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 211! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 169! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 212! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: Received CHUNK: 208 from 4! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 209 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 210 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 211 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 212 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 223! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 224! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 225! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 226! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 170! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: sent a REQUEST to 4 for 227! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 171! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 223 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 172! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 173! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 224 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 225 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 226 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 227 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 228! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 174! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 229! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: Received CHUNK: 228 from 4! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: sent a REQUEST to 4 for 230! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 175! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: sent a REQUEST to 4 for 231! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: sent a REQUEST to 4 for 232! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 176! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 177! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 229 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 178! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 230 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 231 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 232 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 243! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 179! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 243 from 4! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: sent a REQUEST to 4 for 244! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: sent a REQUEST to 4 for 245! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 180! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: sent a REQUEST to 4 for 246! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 181! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 244 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 247! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 182! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 245 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 183! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 246 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 247 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 248! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 184! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 249! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 62! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 250! (Sat Dec 26 02:36:41 2026)
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 61! (Sat Dec 26 02:36:41 2026)
+
+
+CLIENT ID = 3: Received CHUNK: 248 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: sent a REQUEST to 4 for 251! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 213! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 214! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 249 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 215! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 250 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 216! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: Received CHUNK: 251 from 4! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: MAP completed! (Sat Dec 26 02:36:41 2026) completion_time_ms=3198.04
+
+CLIENT ID = 3: SERVER acknowledged MAP completion with a YES, LINGERING 0.75s to serve peers! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 217! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 218! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 219! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 220! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 221! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 222! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 63! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 233! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 234! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 235! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 236! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 237! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 238! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 239! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 240! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 241! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 64! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 242! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 252! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 253! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 254! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 4 for CHUNK: 255! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a HEARTBEAT from 1! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 65! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 66! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 67! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 68! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 69! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 70! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 71! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 74! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 72! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 73! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 75! (Sat Dec 26 02:36:41 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 77! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 76! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 78! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 79! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 80! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 81! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 83! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 82! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 84! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 85! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 87! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 86! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 88! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 89! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 90! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 91! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 94! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 92! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 93! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 95! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 96! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 97! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 98! (Sat Dec 26 02:36:42 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 99! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 100! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 101! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 102! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 103! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 104! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 105! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 106! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 107! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 108! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 109! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 110! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 111! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 112! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 113! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 114! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 115! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 116! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 117! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 118! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 119! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 120! (Sat Dec 26 02:36:43 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 121! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 122! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 123! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 124! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 125! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 126! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 127! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 128! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 129! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 130! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 132! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 131! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 134! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 133! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 135! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 136! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 137! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 139! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 138! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 140! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 141! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 142! (Sat Dec 26 02:36:44 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 143! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 144! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 145! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 146! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 147! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 148! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 149! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 150! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 151! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 153! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 152! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 154! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 155! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 156! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 157! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 158! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 159! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 160! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 161! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 162! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 163! (Sat Dec 26 02:36:45 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 164! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 165! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 166! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 167! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 168! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 169! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 171! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 170! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 172! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 173! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 175! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 174! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 176! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 177! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 178! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 179! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 180! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 181! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 182! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 183! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 184! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 185! (Sat Dec 26 02:36:46 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 186! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 187! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 188! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 190! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 189! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 191! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 192! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 193! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 194! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 195! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 196! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 197! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 198! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 199! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 200! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 201! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 202! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 203! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 204! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 205! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 206! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 207! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 208! (Sat Dec 26 02:36:47 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 209! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 210! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 211! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 212! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 213! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 214! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 216! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 215! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 217! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 218! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 219! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 220! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 221! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 222! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 223! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 224! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 225! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 226! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 227! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 228! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 229! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 230! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 231! (Sat Dec 26 02:36:48 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 232! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 233! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 234! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 235! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 236! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 237! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 238! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 239! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 240! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 241! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 242! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 243! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 244! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 245! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: peer 4 LEFT the swarm (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: peer 4 LEFT the swarm (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 246! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 247! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 248! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 250! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 249! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 251! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 252! (Sat Dec 26 02:36:49 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 253! (Sat Dec 26 02:36:50 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 254! (Sat Dec 26 02:36:50 2026)
+
+CLIENT ID = 3: peer 1 LEFT the swarm (Sat Dec 26 02:36:50 2026)
+
+CLIENT ID = 3: peer 1 LEFT the swarm (Sat Dec 26 02:36:50 2026)
+
+CLIENT ID = 3: received a REQUEST from 2 for CHUNK: 255! (Sat Dec 26 02:36:50 2026)
+
+CLIENT ID = 3 ID = 3: Shutting down, I am finished! (Sat Dec 26 02:36:50 2026)
+

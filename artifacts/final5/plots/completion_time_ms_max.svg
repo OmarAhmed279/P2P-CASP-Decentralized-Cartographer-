@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="400" viewBox="0 0 760 400">
+<rect width="760" height="400" fill="#ffffff"/>
+<text x="380.0" y="28" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold">P2P-CASP: completion_time_ms_max</text>
+<line x1="80" y1="320.0" x2="730" y2="320.0" stroke="#dddddd" stroke-width="1"/>
+<text x="72" y="324.0" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#333333">0</text>
+<line x1="80" y1="266.0" x2="730" y2="266.0" stroke="#dddddd" stroke-width="1"/>
+<text x="72" y="270.0" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#333333">4000</text>
+<line x1="80" y1="212.0" x2="730" y2="212.0" stroke="#dddddd" stroke-width="1"/>
+<text x="72" y="216.0" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#333333">8000</text>
+<line x1="80" y1="158.0" x2="730" y2="158.0" stroke="#dddddd" stroke-width="1"/>
+<text x="72" y="162.0" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#333333">12000</text>
+<line x1="80" y1="104.0" x2="730" y2="104.0" stroke="#dddddd" stroke-width="1"/>
+<text x="72" y="108.0" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#333333">16000</text>
+<line x1="80" y1="50.0" x2="730" y2="50.0" stroke="#dddddd" stroke-width="1"/>
+<text x="72" y="54.0" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#333333">20000</text>
+<rect x="116.6" y="269.1" width="89.4" height="50.9" fill="#4477aa" opacity="0.85"/>
+<line x1="116.6" y1="271.0" x2="205.9" y2="271.0" stroke="#222222" stroke-width="1.5"/>
+<line x1="116.6" y1="267.5" x2="205.9" y2="267.5" stroke="#222222" stroke-width="1.5"/>
+<line x1="161.2" y1="271.0" x2="161.2" y2="267.5" stroke="#222222" stroke-width="1.5"/>
+<text x="161.2" y="261.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="12">3771 ms</text>
+<text x="161.2" y="342" text-anchor="middle" font-family="Arial, sans-serif" font-size="13">baseline</text>
+<rect x="279.1" y="252.8" width="89.4" height="67.2" fill="#cc6677" opacity="0.85"/>
+<line x1="279.1" y1="258.1" x2="368.4" y2="258.1" stroke="#222222" stroke-width="1.5"/>
+<line x1="279.1" y1="251.0" x2="368.4" y2="251.0" stroke="#222222" stroke-width="1.5"/>
+<line x1="323.8" y1="258.1" x2="323.8" y2="251.0" stroke="#222222" stroke-width="1.5"/>
+<text x="323.8" y="244.8" text-anchor="middle" font-family="Arial, sans-serif" font-size="12">4976 ms</text>
+<text x="323.8" y="342" text-anchor="middle" font-family="Arial, sans-serif" font-size="13">loss</text>
+<rect x="441.6" y="149.2" width="89.4" height="170.8" fill="#228833" opacity="0.85"/>
+<line x1="441.6" y1="150.6" x2="530.9" y2="150.6" stroke="#222222" stroke-width="1.5"/>
+<line x1="441.6" y1="146.6" x2="530.9" y2="146.6" stroke="#222222" stroke-width="1.5"/>
+<line x1="486.2" y1="150.6" x2="486.2" y2="146.6" stroke="#222222" stroke-width="1.5"/>
+<text x="486.2" y="141.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="12">12653 ms</text>
+<text x="486.2" y="342" text-anchor="middle" font-family="Arial, sans-serif" font-size="13">delay</text>
+<rect x="604.1" y="244.8" width="89.4" height="75.2" fill="#aa3377" opacity="0.85"/>
+<line x1="604.1" y1="244.9" x2="693.4" y2="244.9" stroke="#222222" stroke-width="1.5"/>
+<line x1="604.1" y1="244.0" x2="693.4" y2="244.0" stroke="#222222" stroke-width="1.5"/>
+<line x1="648.8" y1="244.9" x2="648.8" y2="244.0" stroke="#222222" stroke-width="1.5"/>
+<text x="648.8" y="236.8" text-anchor="middle" font-family="Arial, sans-serif" font-size="12">5572 ms</text>
+<text x="648.8" y="342" text-anchor="middle" font-family="Arial, sans-serif" font-size="13">churn</text>
+<text x="380.0" y="386" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#555555">Bars = median across seeds; whiskers = min/max range</text>
+</svg>

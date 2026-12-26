@@ -1,0 +1,22 @@
+{
+  "timestamp": "2026-12-26T02:35:46+0200",
+  "platform": "win32",
+  "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "port": 8000,
+  "scenarios": [
+    "baseline",
+    "loss",
+    "delay",
+    "churn"
+  ],
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "packet_log": true,
+  "git_commit": "756a8c2c5d495313fa550bc96317b6d2b80485d4",
+  "git_branch": "solution-protocol-owning-payload"
+}

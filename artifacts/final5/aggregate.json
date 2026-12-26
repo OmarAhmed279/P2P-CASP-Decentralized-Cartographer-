@@ -1,0 +1,286 @@
+{
+  "baseline": {
+    "runs": 5,
+    "passed": 5,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "metrics": {
+      "completion_time_ms_max": {
+        "min": 3631.0089000035077,
+        "median": 3771.00889995927,
+        "max": 3886.3347000442445,
+        "mean": 3740.2575599960983
+      },
+      "p2p_transfer_ratio": {
+        "min": 0.75,
+        "median": 0.75,
+        "max": 0.75,
+        "mean": 0.75
+      },
+      "duplicate_chunk_count": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "duplicate_chunk_ratio": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "signaling_overhead_ratio": {
+        "min": 0.17522321428571427,
+        "median": 0.17986188616071427,
+        "max": 0.18840680803571427,
+        "mean": 0.1813406808035714
+      },
+      "mean_rtt_ms_overall": {
+        "min": 0.91575,
+        "median": 1.3425,
+        "max": 1.93675,
+        "mean": 1.43595
+      },
+      "server_outbound_kbps": {
+        "min": 36.35004158997194,
+        "median": 37.10321586962625,
+        "max": 38.086574288692745,
+        "mean": 37.31814165359139
+      },
+      "server_peak_1s_outbound_kbps": {
+        "min": 47.072,
+        "median": 47.64,
+        "max": 47.696,
+        "mean": 47.512
+      },
+      "total_time_seconds": {
+        "min": 5.163814799976535,
+        "median": 5.550574000051711,
+        "max": 5.794327599985991,
+        "mean": 5.476123820000794
+      }
+    },
+    "failures": {}
+  },
+  "loss": {
+    "runs": 5,
+    "passed": 5,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "metrics": {
+      "completion_time_ms_max": {
+        "min": 4588.392700010445,
+        "median": 4976.049500051886,
+        "max": 5109.632999985479,
+        "mean": 4917.9976999992505
+      },
+      "p2p_transfer_ratio": {
+        "min": 0.75,
+        "median": 0.75,
+        "max": 0.75,
+        "mean": 0.75
+      },
+      "duplicate_chunk_count": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "duplicate_chunk_ratio": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "signaling_overhead_ratio": {
+        "min": 0.1995835608956854,
+        "median": 0.22039113785557987,
+        "max": 0.23137574768896138,
+        "mean": 0.21752560280905273
+      },
+      "mean_rtt_ms_overall": {
+        "min": 1.01525,
+        "median": 1.3619999999999999,
+        "max": 1.6435,
+        "mean": 1.3218
+      },
+      "server_outbound_kbps": {
+        "min": 23.5398410151018,
+        "median": 29.120494344075215,
+        "max": 30.944416718428418,
+        "mean": 28.482847195914957
+      },
+      "server_peak_1s_outbound_kbps": {
+        "min": 47.424,
+        "median": 47.6,
+        "max": 47.624,
+        "mean": 47.5392
+      },
+      "total_time_seconds": {
+        "min": 6.403664599987678,
+        "median": 6.732810500019696,
+        "max": 8.641383599955589,
+        "mean": 7.101870499982033
+      }
+    },
+    "failures": {}
+  },
+  "delay": {
+    "runs": 5,
+    "passed": 5,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "metrics": {
+      "completion_time_ms_max": {
+        "min": 12550.097200029995,
+        "median": 12653.263200016227,
+        "max": 12847.50970004825,
+        "mean": 12659.61640002206
+      },
+      "p2p_transfer_ratio": {
+        "min": 0.75,
+        "median": 0.75,
+        "max": 0.75,
+        "mean": 0.75
+      },
+      "duplicate_chunk_count": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "duplicate_chunk_ratio": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "signaling_overhead_ratio": {
+        "min": 0.38832310267857145,
+        "median": 0.52978515625,
+        "max": 0.549072265625,
+        "mean": 0.47821568080357146
+      },
+      "mean_rtt_ms_overall": {
+        "min": 214.86075,
+        "median": 217.82925,
+        "max": 220.769,
+        "mean": 217.9112
+      },
+      "server_outbound_kbps": {
+        "min": 11.779530597838844,
+        "median": 11.975795478301528,
+        "max": 12.018100415837184,
+        "mean": 11.945136178469165
+      },
+      "server_peak_1s_outbound_kbps": {
+        "min": 47.424,
+        "median": 47.624,
+        "max": 47.64,
+        "mean": 47.576
+      },
+      "total_time_seconds": {
+        "min": 15.053033499978483,
+        "median": 15.379307300026994,
+        "max": 15.641452300013043,
+        "mean": 15.32906638000859
+      },
+      "delay_share_3_4_sent": {
+        "min": 0.7864583333333334,
+        "median": 0.8190104166666666,
+        "max": 0.86328125,
+        "mean": 0.8263020833333334
+      },
+      "delay_share_3_4_for_delayed_clients": {
+        "min": 0.912751677852349,
+        "median": 0.9298245614035088,
+        "max": 0.948936170212766,
+        "mean": 0.9313555721443214
+      }
+    },
+    "failures": {}
+  },
+  "churn": {
+    "runs": 5,
+    "passed": 5,
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "metrics": {
+      "completion_time_ms_max": {
+        "min": 5560.738299973309,
+        "median": 5572.0020000007935,
+        "max": 5627.238099987153,
+        "mean": 5580.732759996317
+      },
+      "p2p_transfer_ratio": {
+        "min": 0.69140625,
+        "median": 0.70703125,
+        "max": 0.71875,
+        "mean": 0.70625
+      },
+      "duplicate_chunk_count": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "duplicate_chunk_ratio": {
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "signaling_overhead_ratio": {
+        "min": 0.22969591993841418,
+        "median": 0.24121621621621622,
+        "max": 0.2521128144654088,
+        "mean": 0.23993325857158151
+      },
+      "mean_rtt_ms_overall": {
+        "min": 1.1073333333333333,
+        "median": 2.746333333333333,
+        "max": 4.491,
+        "mean": 2.5030666666666663
+      },
+      "server_outbound_kbps": {
+        "min": 38.7725434131092,
+        "median": 39.636524383494965,
+        "max": 40.45073178800323,
+        "mean": 39.64073333638359
+      },
+      "server_peak_1s_outbound_kbps": {
+        "min": 47.44,
+        "median": 47.64,
+        "max": 47.696,
+        "mean": 47.6112
+      },
+      "total_time_seconds": {
+        "min": 7.112078099977225,
+        "median": 7.134961900010239,
+        "max": 7.6592320000054315,
+        "mean": 7.28087473999476
+      }
+    },
+    "failures": {}
+  }
+}

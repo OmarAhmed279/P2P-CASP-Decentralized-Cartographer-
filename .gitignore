@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# Ad-hoc experiment output; curated reference artifacts live in artifacts/.
+results/
+# Office/editor noise
+.~lock.*
