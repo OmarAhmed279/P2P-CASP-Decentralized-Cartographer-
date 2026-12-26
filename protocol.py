@@ -46,7 +46,7 @@ class MessageType(IntEnum):
     LEAVE = 9
     ERROR = 10
     RESTART = 11  # Added RESTART message type for clients to reset their state upon receiving this message from the server.
-    LEAVE = 12
+
     
 
 def _wrap_i32(value: int) -> int:  # Wrap a value to fit in a signed 32-bit integer range (-2^31 to 2^31 - 1).
