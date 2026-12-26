@@ -308,7 +308,10 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
             match message_type:
                 case protocol.MessageType.CHUNK_BITMAP:
                     if peer_id in self.peers_list:
-                        self.peers_list[peer_id].latest_bitmap = protocol.unpack_bitmap(payload)
+                        try:  
+                            self.peers_list[peer_id].latest_bitmap = protocol.unpack_bitmap(payload)
+                        except (ValueError, TypeError): 
+                            continue
 
                 case protocol.MessageType.PEER_HEARTBEAT:
                     # Echo the sequence number so the sender can match this ACK
