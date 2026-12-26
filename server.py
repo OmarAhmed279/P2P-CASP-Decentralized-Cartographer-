@@ -16,7 +16,7 @@ class Server:
     payload = 0
     sequence_number = 0
     server_time = 0
-
+    extra_bytes = 0
     def __init__(self, port: int, payload: bytes, manifest: str):
         self.SERVER_PORT = port
         self.payload = payload
@@ -45,6 +45,7 @@ class Server:
             for target in targets:  
                 try: 
                     server_socket.sendto(header, target)
+                    
                 except OSError as exc: # checking for OSError because sendto can raise this exception if the socket is closed or there is a network error. We want to catch those and continue notifying other peers.
                     protocol.log(f"SERVER: could not notify peer at {target}: {exc}")
         return len(expired)
@@ -176,7 +177,8 @@ class Server:
                 #50kbps is 6250 byteps
                 #6250  -> 1sec
                 #payload -> ?sec
-                time.sleep(len(header + msg) / 6250)
+                time.sleep((len(header + msg)+self.extra_bytes) / 6000)
+                self.extra_bytes = 0
                 
 
     def mainloop(self, server_socket):
@@ -228,6 +230,7 @@ class Server:
                         peer_header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(peer_payload), timestamp_delta=protocol.delta(self.server_time)) 
                         for peer in existing_peers:  
                             server_socket.sendto(peer_header + peer_payload, peer.address) 
+                            self.extra_bytes += len(peer_header + peer_payload) 
                     msg = pickle.dumps(peer_registry)  
 
                     header = protocol.pack_header(
@@ -240,6 +243,7 @@ class Server:
                     )
 
                     server_socket.sendto(header + msg, address)
+                    self.extra_bytes += len(header + msg) 
 
                     protocol.log(f"SERVER: sent peer list to client {assigned_id}!")
 
@@ -254,6 +258,7 @@ class Server:
                     leave_header = protocol.pack_header(1, protocol.MessageType.LEAVE, sequence_number, peer_id, 0, timestamp_delta=protocol.delta(self.server_time))  
                     for target in targets:  
                         server_socket.sendto(leave_header, target)  #this notifies all remaining peers that the peer with peer_id has left the network.
+                        self.extra_bytes += len(leave_header) 
                     
                 case protocol.MessageType.MAP_COMPLETE:
                     # A client sends its final digest after assembling the map.
@@ -275,16 +280,13 @@ class Server:
                         with self.peer_lock:
                             completed_peer = self.peers_list[peer_id]
                             completed_peer.done = True
-                            other_peers = [peer for peer in self.peers_list.values() if not peer.done]
-                        for peer in other_peers:
-                            msg = pickle.dumps(completed_peer)
-                            header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(msg), timestamp_delta=protocol.delta(self.server_time))
-                            server_socket.sendto(header + msg, peer.address)
+
                     else:
                         payload = pickle.dumps(is_valid)
 
                     header = protocol.pack_header(1, protocol.MessageType.COMPLETE_ACK, sequence_number, 0, len(payload), timestamp_delta= protocol.delta(self.server_time))
                     server_socket.sendto(header + payload, address)
+                    self.extra_bytes += len(header + payload) 
                     
                 case protocol.MessageType.CHUNK_BITMAP:
                     # Save the advertised bitset so the seeding loop can see 
