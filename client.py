@@ -8,7 +8,6 @@ import protocol
 from peer_details import peer_details as pd
 import time
 
-
 class Client: #TODO: check overall file again, make sure timestamps are always delta(self.server_time)!!
     def __init__(self, ip: str, port: int):
         self.SERVER_IP = ip
@@ -53,8 +52,6 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
             try:
                 msg = protocol.pack_header(1, protocol.MessageType.JOIN, 0, 999, 0, timestamp_delta= protocol.delta(self.server_time))  #client hasn't been assigned an id yet so id = 999
                 client_socket.sendto(msg, (self.SERVER_IP, self.SERVER_PORT))
-
-            
                 print(f"CLIENT ID = {self.id}: sent JOIN message to SERVER:({self.SERVER_IP}:{self.SERVER_PORT})! ({time.ctime(time.time())})\n")
                 msg, address = client_socket.recvfrom(1200)
             except socket.timeout:
@@ -78,22 +75,12 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 # Startup needs the full peer registry, which is a dictionary.
                 # Ignore single-peer announcements and keep waiting.
                 if not isinstance(received, dict) or not received:
-                      continue
+                    continue
 
                 self.peers_list = received
                 self.id = max(self.peers_list.keys())
-                print(
-                  f"CLIENT ID = {self.id}: received a PEER LIST from SERVER! "
-                  f"({time.ctime(time.time())})\n{self.peers_list}"
-                 )
+                print(f"CLIENT ID = {self.id}: received a PEER LIST from SERVER! ({time.ctime(time.time())})\n{self.peers_list}")
                 break
-            elif message_type == protocol.MessageType.RESTART:
-                print(f"CLIENT ID = {self.id}: received a RESTART from SERVER! ({time.ctime(time.time())})\n")
-                self.chunks.clear()
-                self.remaining_chunks = set(range(protocol.NUM_CHUNKS))
-                self.bitmap = 0
-                self.chunks_req.clear()
-                self.shutdown_event.clear()
             else:
                 continue
 
@@ -154,6 +141,13 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
 
                 print(f"CLIENT ID = {self.id}: sent a REQUEST to {selected_peer.id} for {chunk_id}! ({time.ctime(time.time())})\n")
 
+            if self.bitmap.bit_count() == protocol.NUM_CHUNKS and not self.shutdown_event.is_set():
+                print(f"CLIENT ID = {self.id}: MAP completed! ({time.ctime(time.time())})\n")
+                payload = pickle.dumps(self.compute_manifest_hash())
+                header = protocol.pack_header(1, protocol.MessageType.MAP_COMPLETE, 0, self.id, len(payload), timestamp_delta= protocol.delta(self.server_time))
+                client_socket.sendto((header + payload), (self.SERVER_IP, self.SERVER_PORT))
+                self.shutdown_event.wait(0.5) #same as time.sleep(0.5) but wont continue if the event occured
+                    
     def rtt_measurement(self, client_socket):
         while not self.shutdown_event.is_set():
             others = [p for p in list(self.peers_list.values()) if p.id != self.id ]
@@ -189,8 +183,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
             
             # same as above, doing try except here because unpack_packet can raise a ProtocolError if the packet is invalid. We want to catch that and continue listening for valid packets.
             try:
-                (protocol_id, version, message_type, sequence_number,
-                peer_id, payload_length, timestamp), payload = protocol.unpack_packet(msg)
+                (protocol_id, version, message_type, sequence_number, peer_id, payload_length, timestamp), payload = protocol.unpack_packet(msg)
             except protocol.ProtocolError as exc:
                 print(f"CLIENT ID = {self.id}: dropped invalid packet from {address}: {exc}")
                 continue
@@ -216,11 +209,6 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                             self.chunks_req.pop(chunk_id)
                         print(f"CLIENT ID = {self.id}: Received CHUNK: {chunk_id} from {peer_id if peer_id != 0 else 'SERVER'}! ({time.ctime(time.time())})\n")
 
-                    if self.bitmap.bit_count() == protocol.NUM_CHUNKS:
-                        print(f"CLIENT ID = {self.id}: MAP completed! ({time.ctime(time.time())})\n")
-                        payload = pickle.dumps(self.compute_manifest_hash())
-                        header = protocol.pack_header(1, protocol.MessageType.MAP_COMPLETE, sequence_number, self.id, len(payload), timestamp_delta= protocol.delta(self.server_time))
-                        client_socket.sendto((header + payload), (self.SERVER_IP, self.SERVER_PORT))
 
                 case protocol.MessageType.PEER_LIST:
                     peer = pickle.loads(payload)
@@ -243,8 +231,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         self.remaining_chunks = set(range(protocol.NUM_CHUNKS))
                         self.bitmap = 0
                         self.chunks_req.clear()
-                        self.shutdown_event.clear()
-                
+
                 case protocol.MessageType.CHUNK_REQ:
                     chunk_id = pickle.loads(payload)
                     if protocol.has(self.bitmap, chunk_id):
@@ -253,15 +240,6 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         header = protocol.pack_header(1, protocol.MessageType.CHUNK_DATA, sequence_number,self.id, len(payload), timestamp_delta= protocol.delta(self.server_time))
                         client_socket.sendto(header + payload, address)
                     print(f"CLIENT ID = {self.id}: received a REQUEST from {peer_id} for CHUNK: {chunk_id}! ({time.ctime(time.time())})\n")
-                    
-                #restart doesnt reset bitmap or chunks_req
-                case protocol.MessageType.RESTART:
-                    print(f"CLIENT ID = {self.id}: received a RESTART from SERVER! ({time.ctime(time.time())})\n")
-                    self.chunks.clear()
-                    self.remaining_chunks = set(range(protocol.NUM_CHUNKS))
-                    self.bitmap = 0
-                    self.chunks_req.clear()
-                    self.shutdown_event.clear()
                     
 
                 case protocol.MessageType.HEARTBEAT_ACK:
