@@ -28,7 +28,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         self.heartbeat_sequence = 0
         self.shutdown_event = threading.Event()
         self.done_event = threading.Event()
-        self.server_time = -1  #TODO: check if this is needed, if not remove it 
+        self.server_time = int(time.time() * 1000)  # Store the server time in milliseconds
         self.chunks_req = {}
         self.last_heard = {}
         self.RTT_WAIT: float = 0.5 #it was 2 before which made discovering dead pear last for 6 seconds 
