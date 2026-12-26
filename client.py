@@ -271,8 +271,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         self.heartbeat_results.setdefault(
                             peer.id, deque(maxlen=20)
                         ).append(False)
-                    protocol.log(f"CLIENT ID = {self.id}: heartbeat send to peer "
-                          f"{peer.id} failed: {exc}")
+                    protocol.log(f"CLIENT ID = {self.id}: heartbeat send to peer "f"{peer.id} failed: {exc}")
 
             if self.shutdown_event.wait(self.RTT_WAIT):
                 break
@@ -288,7 +287,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
             head = protocol.pack_header(1, protocol.MessageType.CHUNK_BITMAP, 0, self.id, len(msg), protocol.delta(self.server_time))
             for addr in targets:
                 client_socket.sendto(head + msg, addr)
-            if self.shutdown_event.wait(0.5):
+            if self.shutdown_event.wait(0.2):
                 break
 
     def listen(self, client_socket):
@@ -419,4 +418,3 @@ if __name__ == "__main__":
     client = Client('127.0.0.1', 8000)
     client.start_client()
 
-#3ayez AMOOT
