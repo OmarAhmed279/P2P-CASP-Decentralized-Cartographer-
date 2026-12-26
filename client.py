@@ -33,6 +33,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         self.last_heard = {}
         self.RTT_WAIT: float = 0.5 #it was 2 before which made discovering dead pear last for 6 seconds 
         self.last_req_time = time.perf_counter()
+        self.completion_time = None
 
     def get_packet_loss(self, peer_id):
         """Return the recent heartbeat loss ratio for a peer (0.0 to 1.0)."""
@@ -80,6 +81,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
     
     def start_client(self):
         tries =0
+        self.start_time = time.perf_counter()
 
         client_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         client_socket.settimeout(0.5)
@@ -332,6 +334,8 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                     if not protocol.has(self.bitmap, chunk_id):
                         self.chunks[chunk_id] = chunk
                         self.bitmap = protocol.set_bit(self.bitmap, chunk_id)
+                        if self.bitmap.bit_count() == protocol.NUM_CHUNKS and self.completion_time is None:
+                            self.completion_time = time.perf_counter() - self.start_time
                         self.remaining_chunks.discard(chunk_id)
                         if chunk_id in self.chunks_req.keys():
                             self.chunks_req.pop(chunk_id)

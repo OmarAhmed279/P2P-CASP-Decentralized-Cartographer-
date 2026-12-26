@@ -17,14 +17,17 @@ def main():
 
     print("Starting clients...")
     time.sleep(5)
-    start_time = time.time()
+    start_time = time.perf_counter()
 
     threads = [c.launch_startup_thread() for c in clients]
 
     for t in threads:
         t.join()
 
-    end_time = time.time()
+    times = [c.completion_time for c in clients]
+    print("completion times (s):", [round(t, 2) for t in times])
+    print("slowest:", round(max(times), 2))
+    end_time = time.perf_counter()
     server_thread.join()
 
 
