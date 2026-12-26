@@ -21,9 +21,33 @@ class Server:
         self.SERVER_PORT = port
         self.payload = payload
         self.manifest = manifest
-        self.peers_list: dict[int, pd] = {}
-        self.id_counter = 0
-        self.shutdown_event = threading.Event()
+        self.peers_list: dict[int, pd] = {}  
+        self.id_counter = 0  
+        self.shutdown_event = threading.Event()  
+        self.peer_last_seen = {}  
+        self.peer_lock = threading.RLock()  
+        self.PEER_TIMEOUT = 2.0 
+
+    def expire_dead_peers(self, server_socket): #to expire dead peers, we check the last time we saw each peer and compare it to the current time. If the difference is greater than PEER_TIMEOUT, we mark the peer as done and remove it from the peer_last_seen dictionary. We also notify remaining peers that this peer has left.
+        now = time.monotonic() 
+        expired = []  
+        with self.peer_lock:  
+            for peer_id, last_seen in list(self.peer_last_seen.items()):  
+                peer = self.peers_list.get(peer_id)  
+                if peer is not None and not peer.done and now - last_seen >= self.PEER_TIMEOUT:  
+                    peer.done = True  
+                    self.peer_last_seen.pop(peer_id, None)
+                    expired.append(peer_id)  
+            targets_by_peer = {peer_id: [peer.address for peer in self.peers_list.values() if peer.id != peer_id and not peer.done] for peer_id in expired} #this creates a dictionary where the keys are the expired peer IDs and the values are lists of addresses of remaining peers that are not done. This is used to notify remaining peers about the expired peers.
+        for peer_id, targets in targets_by_peer.items():  
+            print(f"SERVER: peer {peer_id} timed out; notifying remaining peers")  
+            header = protocol.pack_header(1, protocol.MessageType.LEAVE, 0, peer_id, 0, timestamp_delta=protocol.delta(self.server_time))  
+            for target in targets:  
+                try: 
+                    server_socket.sendto(header, target)
+                except OSError as exc: # checking for OSError because sendto can raise this exception if the socket is closed or there is a network error. We want to catch those and continue notifying other peers.
+                    print(f"SERVER: could not notify peer at {target}: {exc}")
+        return len(expired)
 
     def verify_client_manifest(self, client_manifest_hex: str):
         # Compare the client's final map digest with the server's expected digest.
@@ -72,20 +96,22 @@ class Server:
                 not_sent_for = 0
             else:
                 iteration_time = time.time_ns()
-                peers = list(self.peers_list.values())
+                self.expire_dead_peers(server_socket)
+                with self.peer_lock:
+                    peers = list(self.peers_list.values())
                 for peer in peers:  
                     for chunk in list(sent_chunks[peer.id]):  
                         if protocol.has(peer.latest_bitmap, chunk):  
                             sent_chunks[peer.id].pop(chunk, None)  # clean up sent_chunks for chunks that the peer has received
 
                 # Active peers are clients that have not reported completion.
-                if len(self.peers_list) > 0:
-                    active_peers = [peer for peer in peers if peer.done == False]
+                if peers: 
+                    active_peers = [peer for peer in peers if not peer.done]
 
-                if len(self.peers_list) > 0 and not active_peers:
+                if peers and not active_peers: 
                     # Once every registered peer is marked done, stop both loops.
                     print("SERVER: All clients finished! Shutting down server...")
-                    for peer in self.peers_list.values():
+                    for peer in peers:  
                         for i in range(3):
                             header = protocol.pack_header(1, protocol.MessageType.LEAVE, 0, 0, 0, timestamp_delta= protocol.delta(self.server_time))
                             server_socket.sendto(header , peer.address)
@@ -179,47 +205,28 @@ class Server:
                 case protocol.MessageType.JOIN:
                     print("SERVER: peer has joined the server!")
 
-                    # Check whether this client has already joined.
-                    assigned_id = next(
-                        (
-                            peer.id
-                            for peer in self.peers_list.values()
-                            if peer.address == address
-                        ),
-                        None
-                    )
-
-                    # Assign an ID only if this is a new client.
-                    if assigned_id is None:
-                        self.id_counter += 1
-
-                        new_peer = pd(
-                            address[0],
-                            address[1],
-                            id=self.id_counter
-                        )
-
-                        assigned_id = new_peer.id
-
-                        # Notify existing peers about the newcomer.
-                        msg = pickle.dumps(new_peer)
-
-                        header = protocol.pack_header(
-                            1,
-                            protocol.MessageType.PEER_LIST,
-                            sequence_number,
-                            0,
-                            len(msg),
-                            timestamp_delta=protocol.delta(self.server_time)
-                        )
-
-                        for peer in self.peers_list.values():
-                            server_socket.sendto(header + msg, peer.address)
-
-                        self.peers_list[assigned_id] = new_peer
-
-                    # Send the complete peer registry to the joining client.
-                    msg = pickle.dumps(self.peers_list)
+                    with self.peer_lock: 
+                        assigned_id = next((peer.id for peer in self.peers_list.values() if peer.address == address), None)  #this checks if the joining peer is already registered by looking for a peer with the same address in the peers_list. If found, assigned_id will be set to that peer's ID; otherwise, it will be None.
+                        is_new_peer = assigned_id is None  
+                        was_inactive = False 
+                        if is_new_peer:  
+                            self.id_counter += 1  
+                            new_peer = pd(address[0], address[1], id=self.id_counter) 
+                            assigned_id = new_peer.id  
+                            self.peers_list[assigned_id] = new_peer  
+                        else:  
+                            new_peer = self.peers_list[assigned_id] 
+                            was_inactive = new_peer.done  
+                            new_peer.done = False  
+                        self.peer_last_seen[assigned_id] = time.monotonic()  
+                        existing_peers = [peer for peer in self.peers_list.values() if peer.id != assigned_id] 
+                        peer_registry = dict(self.peers_list)  
+                    if is_new_peer or was_inactive: 
+                        peer_payload = pickle.dumps(new_peer)  
+                        peer_header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(peer_payload), timestamp_delta=protocol.delta(self.server_time)) 
+                        for peer in existing_peers:  
+                            server_socket.sendto(peer_header + peer_payload, peer.address) 
+                    msg = pickle.dumps(peer_registry)  
 
                     header = protocol.pack_header(
                         1,
@@ -234,13 +241,28 @@ class Server:
 
                     print(f"SERVER: sent peer list to client {assigned_id}!")
 
+                case protocol.MessageType.LEAVE:  
+                    with self.peer_lock: 
+                        leaving_peer = self.peers_list.get(peer_id) 
+                        if leaving_peer is None:
+                            continue  
+                        leaving_peer.done = True  
+                        self.peer_last_seen.pop(peer_id, None) 
+                        targets = [peer.address for peer in self.peers_list.values() if peer.id != peer_id and not peer.done] #this creates a list of addresses of remaining peers that are not done, excluding the leaving peer. This is used to notify remaining peers about the leaving peer.
+                    leave_header = protocol.pack_header(1, protocol.MessageType.LEAVE, sequence_number, peer_id, 0, timestamp_delta=protocol.delta(self.server_time))  
+                    for target in targets:  
+                        server_socket.sendto(leave_header, target)  #this notifies all remaining peers that the peer with peer_id has left the network.
                     
                 case protocol.MessageType.MAP_COMPLETE:
                     # A client sends its final digest after assembling the map.
                     # A matching digest marks that peer as done.
                     #   client -> MAP_COMPLETE -> server
                     #   client <- COMPLETE_ACK <- server
-                    if peer_id not in self.peers_list:
+                    with self.peer_lock:
+                        known_peer = peer_id in self.peers_list
+                        if known_peer:  
+                            self.peer_last_seen[peer_id] = time.monotonic()
+                    if not known_peer: 
                         print(f"SERVER: ignored MAP_COMPLETE from unknown peer {peer_id}") # this should not happen, but if it does, we ignore the message.
                         continue 
                     manifest = pickle.loads(payload)
@@ -248,12 +270,14 @@ class Server:
                     if is_valid:
                         payload = pickle.dumps(is_valid)
                         print(f"SERVER: Client {peer_id} has completed the map!")
-                        self.peers_list[peer_id].done = True
-                        for peer in self.peers_list.values():
-                            if not self.peers_list[peer.id].done:
-                                msg = pickle.dumps(self.peers_list[peer_id])
-                                header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(msg), timestamp_delta= protocol.delta(self.server_time))
-                                server_socket.sendto(header + msg, peer.address)
+                        with self.peer_lock:
+                            completed_peer = self.peers_list[peer_id]
+                            completed_peer.done = True
+                            other_peers = [peer for peer in self.peers_list.values() if not peer.done]
+                        for peer in other_peers:
+                            msg = pickle.dumps(completed_peer)
+                            header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(msg), timestamp_delta=protocol.delta(self.server_time))
+                            server_socket.sendto(header + msg, peer.address)
                     else:
                         payload = pickle.dumps(is_valid)
 
@@ -268,8 +292,10 @@ class Server:
                     except (ValueError, TypeError) as exc: # checking for ValueError and TypeError because unpack_bitmap can raise these exceptions if the payload is malformed or not a valid bitmap. We want to catch those and continue listening for valid packets.
                         print(f"SERVER: dropped malformed bitmap from peer {peer_id}: {exc}") 
                         continue 
-                    if peer_id in self.peers_list:
-                        self.peers_list[peer_id].latest_bitmap = bitmap
+                    with self.peer_lock:  
+                        if peer_id in self.peers_list:  
+                            self.peers_list[peer_id].latest_bitmap = bitmap  
+                            self.peer_last_seen[peer_id] = time.monotonic() # this updates the last seen time for this peer whenever it sends a CHUNK_BITMAP message, indicating that the peer is still active and communicating with the server.
 
 if __name__ == "__main__":
     payload, manifest = generate_synthetic_payload(size_bytes=16384)  #64*64 grid, each cell is (r,g,b,a), each color needs 2^8 bits, so each cell is 32 bits or 4 bytes, 64*64 cells * 4 bytes = 16,384 bytes

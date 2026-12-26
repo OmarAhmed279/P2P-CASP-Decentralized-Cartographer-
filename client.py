@@ -218,7 +218,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         while not self.shutdown_event.is_set():
             others = [
                 peer for peer in list(self.peers_list.values())
-                if peer.id != self.id
+                if peer.id != self.id and not peer.done # this is to avoid sending heartbeats to peers that are done, since they won't respond and will be considered dead, which will cause the client to not be able to find any peers to request chunks from
             ]
             now = time.perf_counter()
 
@@ -403,8 +403,20 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         self.last_heard[peer_id] = now
 
                 case protocol.MessageType.LEAVE:
-                    self.shutdown_event.set()
+                    if peer_id == 0:  # 0 means the server is shutting down, so we should shut down too
+                        self.shutdown_event.set() 
+                    else:  
+                        self.peers_list.pop(peer_id, None) # remove the peer from the peers_list
+                        self.last_heard.pop(peer_id, None) # remove the peer from the last_heard dictionary
+                        self.rtt_list = [peer for peer in self.rtt_list if peer.id != peer_id]  
+                        with self.heartbeat_lock: 
+                            self.heartbeat_results.pop(peer_id, None)  
+                            for probe in [probe for probe in self.ping_sent if probe[0] == peer_id]:  
+                                self.ping_sent.pop(probe, None)  
+                        print(f"CLIENT ID = {self.id}: removed departed peer {peer_id}")  # this is to clean up any state associated with the departed peer, so we don't keep trying to send heartbeats or requests to it.
 
 if __name__ == "__main__":
     client = Client('127.0.0.1', 8000)
     client.start_client()
+
+#3ayez AMOOT
