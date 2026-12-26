@@ -23,7 +23,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         self.server_time = -1  #TODO: check if this is needed, if not remove it 
         self.chunks_req = {}
         self.last_heard = {}
-        self.RTT_WAIT :int =2
+        self.RTT_WAIT: float = 0.5 #it was 2 before which made discovering dead pear last for 6 seconds 
 
     def compute_manifest_hash(self):
         missing = [i for i in range(protocol.NUM_CHUNKS) if i not in self.chunks]
@@ -79,6 +79,10 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
 
                 self.peers_list = received
                 self.id = max(self.peers_list.keys())
+                for peer_id in self.peers_list: 
+                    if peer_id != self.id: 
+                        self.last_heard[peer_id] = time.perf_counter() # this is used to track when we last heard from each peer, for RTT and liveness checks
+                self.server_time = timestamp
                 print(f"CLIENT ID = {self.id}: received a PEER LIST from SERVER! ({time.ctime(time.time())})\n{self.peers_list}")
                 break
             else:
@@ -212,6 +216,8 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
 
                 case protocol.MessageType.PEER_LIST:
                     peer = pickle.loads(payload)
+                    if isinstance(peer, dict): 
+                        continue  
                     if peer.id in self.peers_list:
                         self.peers_list[peer.id].done = peer.done
                         self.peers_list[peer.id].latest_bitmap = peer.latest_bitmap
@@ -219,6 +225,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                     else:
                         self.peers_list[peer.id] = peer
                         print(f"CLIENT ID = {self.id}: received a new PEER {peer.id} from SERVER! ({time.ctime(time.time())})\n")
+                    self.last_heard[peer.id] = time.perf_counter() # this is used to track when we last heard from each peer, for RTT and liveness checks
 
                 case protocol.MessageType.COMPLETE_ACK:
                     is_valid = pickle.loads(payload)

@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 import threading
 import protocol
 from peer_details import peer_details as pd
+from payload import generate_synthetic_payload 
 
 # The server introduces peers, seeds map chunks and checks completed maps.
 # Most chunk exchanges happen directly between clients after registration.
@@ -195,6 +196,9 @@ class Server:
                     # A matching digest marks that peer as done.
                     #   client -> MAP_COMPLETE -> server
                     #   client <- COMPLETE_ACK <- server
+                    if peer_id not in self.peers_list:
+                        print(f"SERVER: ignored MAP_COMPLETE from unknown peer {peer_id}") # this should not happen, but if it does, we ignore the message.
+                        continue 
                     manifest = pickle.loads(payload)
                     is_valid = self.verify_client_manifest(manifest)
                     if is_valid:
@@ -215,10 +219,15 @@ class Server:
                 case protocol.MessageType.CHUNK_BITMAP:
                     # Save the advertised bitset so the seeding loop can see 
                     # which chunks this peer already has.
-                    bitmap = protocol.unpack_bitmap(payload)
+                    try:  
+                        bitmap = protocol.unpack_bitmap(payload)
+                    except (ValueError, TypeError) as exc: # checking for ValueError and TypeError because unpack_bitmap can raise these exceptions if the payload is malformed or not a valid bitmap. We want to catch those and continue listening for valid packets.
+                        print(f"SERVER: dropped malformed bitmap from peer {peer_id}: {exc}") 
+                        continue 
                     if peer_id in self.peers_list:
                         self.peers_list[peer_id].latest_bitmap = bitmap
 
 if __name__ == "__main__":
-    server = Server(Server.SERVER_PORT)
-    server.start_server()
+    payload, manifest = generate_synthetic_payload(size_bytes=16384)  #64*64 grid, each cell is (r,g,b,a), each color needs 2^8 bits, so each cell is 32 bits or 4 bytes, 64*64 cells * 4 bytes = 16,384 bytes
+    server = Server(Server.SERVER_PORT, payload, manifest)  
+    server.start_server()  
