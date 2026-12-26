@@ -91,8 +91,8 @@ class Server:
             # Its count covers chunks, not header or serialized-message bytes.
 
             if not_sent_for > 5:
-                protocol.log("SERVER: haven't sent for 5 iterations, sleeping for a second.")
-                time.sleep(1)
+                protocol.log("SERVER: haven't sent for 5 iterations, eepy")
+                time.sleep(0.1)
                 not_sent_for = 0
             else:
                 iteration_time = time.time_ns()
@@ -111,16 +111,16 @@ class Server:
                 if peers and not active_peers: 
                     # Once every registered peer is marked done, stop both loops.
                     protocol.log("SERVER: All clients finished! Shutting down server...")
-                    for peer in peers:  
-                        for i in range(3):
-                            header = protocol.pack_header(1, protocol.MessageType.LEAVE, 0, 0, 0, timestamp_delta= protocol.delta(self.server_time))
-                            server_socket.sendto(header , peer.address)
-                            time.sleep(0.1)
+                    for i in range(3):
+                        for peer in peers:
+                            header = protocol.pack_header(1, protocol.MessageType.LEAVE, 0, 0, 0, timestamp_delta=protocol.delta(self.server_time))
+                            server_socket.sendto(header, peer.address)
+                        time.sleep(0.1)
                     self.shutdown_event.set()
                     break
 
                 if not active_peers:
-                    time.sleep(1)
+                    time.sleep(0.1)
                     continue
 
                 active_ids = [peer.id for peer in active_peers]
