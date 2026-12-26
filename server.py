@@ -175,26 +175,65 @@ class Server:
             print("SERVER: received a message from client!")
 
             match message_type:
+                
                 case protocol.MessageType.JOIN:
-                    # Assign a new ID to a previously unseen address. Tell the
-                    # existing peers about the newcomer, then send the registry
-                    # to the newcomer so it can contact the others directly.
                     print("SERVER: peer has joined the server!")
-                    notexist =not any(peer.address == address for peer in self.peers_list.values())
-                    if notexist:
-                        self.id_counter = self.id_counter + 1
-                        new_peer = pd(address[0], address[1], id=self.id_counter)
+                
+                    # Check whether this client has already joined.
+                    assigned_id = next(
+                        (
+                            peer.id
+                            for peer in self.peers_list.values()
+                            if peer.address == address
+                        ),
+                        None
+                    )
+
+                    # Assign an ID only if this is a new client.
+                    if assigned_id is None:
+                        self.id_counter += 1
+
+                        new_peer = pd(
+                            address[0],
+                            address[1],
+                            id=self.id_counter
+                        )
+
+                        assigned_id = new_peer.id
+
+                        # Notify existing peers about the newcomer.
                         msg = pickle.dumps(new_peer)
-                        header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(msg), timestamp_delta=protocol.delta(self.server_time)) # changed this since we using int instead of ctypes.c_int32 now
+
+                        header = protocol.pack_header(
+                            1,
+                            protocol.MessageType.PEER_LIST,
+                            sequence_number,
+                            0,
+                            len(msg),
+                            timestamp_delta=protocol.delta(self.server_time)
+                        )
+
                         for peer in self.peers_list.values():
-                            server_socket.sendto((header + msg), peer.address)
-                        self.peers_list[self.id_counter] = new_peer
+                            server_socket.sendto(header + msg, peer.address)
 
+                        self.peers_list[assigned_id] = new_peer
 
+                    # Send the complete peer registry to the joining client.
                     msg = pickle.dumps(self.peers_list)
-                    header = protocol.pack_header(1, protocol.MessageType.PEER_LIST, sequence_number, 0, len(msg), timestamp_delta=protocol.delta(self.server_time))
-                    server_socket.sendto((header + msg), address)
-                    print("SERVER: peers list was sent!")
+
+                    header = protocol.pack_header(
+                        1,
+                        protocol.MessageType.PEER_LIST,
+                        sequence_number,
+                        assigned_id,  # Tell the client its own assigned ID!
+                        len(msg),
+                        timestamp_delta=protocol.delta(self.server_time)
+                    )
+
+                    server_socket.sendto(header + msg, address)
+
+                    print(f"SERVER: sent peer list to client {assigned_id}!")
+
                     
                 case protocol.MessageType.MAP_COMPLETE:
                     # A client sends its final digest after assembling the map.

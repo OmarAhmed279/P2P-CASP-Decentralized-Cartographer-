@@ -106,22 +106,34 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
             except protocol.ProtocolError as exc:
                 print(f"CLIENT ID = {self.id}: dropped invalid packet from {address}: {exc}")
                 continue
+            
             if message_type == protocol.MessageType.PEER_LIST:
                 received = pickle.loads(payload)
-
-                # Startup needs the full peer registry, which is a dictionary.
-                # Ignore single-peer announcements and keep waiting.
+            
+                # Startup requires the complete peer registry.
                 if not isinstance(received, dict) or not received:
                     continue
 
+                # The server provides this client's assigned ID
+                # in the Peer_ID field of the response header.
+                assigned_id = peer_id
+
+                # Validate that the assigned ID exists in the registry.
+                if assigned_id not in received:
+                    print("CLIENT: invalid assigned ID received from SERVER!")
+                    continue
+
                 self.peers_list = received
-                self.id = max(self.peers_list.keys())
-                for peer_id in self.peers_list: 
-                    if peer_id != self.id: 
-                        self.last_heard[peer_id] = time.perf_counter() # this is used to track when we last heard from each peer, for RTT and liveness checks
-                self.server_time = timestamp
-                print(f"CLIENT ID = {self.id}: received a PEER LIST from SERVER! ({time.ctime(time.time())})\n{self.peers_list}")
+                self.id = assigned_id
+
+                print(
+                    f"CLIENT ID = {self.id}: received a PEER LIST "
+                    f"from SERVER! ({time.ctime(time.time())})\n"
+                    f"{self.peers_list}"
+                )
+
                 break
+
             else:
                 continue
 
