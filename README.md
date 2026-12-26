@@ -8,7 +8,7 @@ assemble a 16 KiB map (64 × 64 RGBA grid, 256 × 64-byte chunks) from each
 other using bitmaps, heartbeats, RTT/loss peer scoring, parallel chunk pulls,
 duplicate suppression and out-of-order assembly.
 
-- **Protocol spec:** [`docs/Mini-RFC.md`](docs/Mini-RFC.md) (≤ 4 pages when printed)
+- **Protocol spec:** [`docs/Mini-RFC.md`](docs/Mini-RFC.md) (all 10 required headings; ~5 pages compact print)
 - **Measured results and reproducible artifacts:** [`artifacts/final5/`](artifacts/final5/)
 - **Branch:** `solution-protocol-owning-payload` (solution branch; `main` is left untouched)
 
