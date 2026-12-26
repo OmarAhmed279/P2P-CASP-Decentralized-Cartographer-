@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 import threading
 import protocol
 from peer_details import peer_details as pd
-from payload import chunk_digest, generate_synthetic_payload  #i changed this sai
+from payload import chunk_digest, generate_synthetic_payload  
 
 # The server introduces peers, seeds map chunks and checks completed maps.
 # Most chunk exchanges happen directly between clients after registration.
@@ -166,9 +166,9 @@ class Server:
                 # Convert the chunk index into a byte offset in the full map.
                 # Example: chunk 3 starts at byte 3 * CHUNK_SIZE.
                 start = chunk * protocol.CHUNK_SIZE
-                chunk_bytes = self.payload[start:start + protocol.CHUNK_SIZE]  #i changed this sai
-                digest = chunk_digest(chunk_bytes)  #i changed this sai
-                msg = pickle.dumps((chunk, chunk_bytes, digest))  #i changed this sai
+                chunk_bytes = self.payload[start:start + protocol.CHUNK_SIZE]  
+                digest = chunk_digest(chunk_bytes)  
+                msg = pickle.dumps((chunk, chunk_bytes, digest))  
                 header = protocol.pack_header(1, protocol.MessageType.CHUNK_DATA, 0, 0, len(msg), timestamp_delta= protocol.delta(self.server_time))
                 server_socket.sendto(header + msg, peer.address)
                 sent_chunks[peer.id][chunk] = time.monotonic() # Record the send time for this chunk to this peer so it won't be resent too quickly.
