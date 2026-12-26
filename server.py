@@ -13,17 +13,17 @@ from payload import generate_synthetic_payload
 # Most chunk exchanges happen directly between clients after registration.
 class Server:
     SERVER_PORT = 8000
-    peers_list: dict[int, pd] = {}
     payload = 0
-    id_counter = 0
     sequence_number = 0
-    shutdown_event = threading.Event()
     server_time = 0
 
     def __init__(self, port: int, payload: bytes, manifest: str):
         self.SERVER_PORT = port
         self.payload = payload
         self.manifest = manifest
+        self.peers_list: dict[int, pd] = {}
+        self.id_counter = 0
+        self.shutdown_event = threading.Event()
 
     def verify_client_manifest(self, client_manifest_hex: str):
         # Compare the client's final map digest with the server's expected digest.
