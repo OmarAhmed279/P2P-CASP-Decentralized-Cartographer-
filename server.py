@@ -124,7 +124,7 @@ class Server:
                 for peer in sorted(active_peers, key=lambda p: p.latest_bitmap.bit_count()):
                     for chunk in sorted_chunks:
                         last_sent = sent_chunks[peer.id].get(chunk) #last_sent is the last time this chunk was sent to this peer. If it hasn't been sent before, last_sent will be None.
-                        if not protocol.has(peer.latest_bitmap, chunk) and (last_sent is None or time.monotonic() - last_sent >= 0.5): # this checks if the peer does not have the chunk and either it has never been sent before or it has been at least 0.5 seconds since it was last sent to this peer.
+                        if not protocol.has(peer.latest_bitmap, chunk) and (last_sent is None or time.monotonic() - last_sent >= 1): # this checks if the peer does not have the chunk and either it has never been sent before or it has been at least 1 seconds since it was last sent to this peer.
                             target = (peer, chunk)
                             break
                     if target:
@@ -178,7 +178,7 @@ class Server:
                 
                 case protocol.MessageType.JOIN:
                     print("SERVER: peer has joined the server!")
-                
+
                     # Check whether this client has already joined.
                     assigned_id = next(
                         (
