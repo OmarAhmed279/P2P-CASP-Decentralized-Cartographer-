@@ -332,7 +332,12 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                     protocol.log(f"CLIENT ID = {self.id}: received a HEARTBEAT from {peer_id}! ({time.ctime(time.time())})\n")
 
                 case protocol.MessageType.CHUNK_DATA:
-                    chunk_id, chunk = pickle.loads(payload)
+                    chunk_id, chunk, digest = pickle.loads(payload)
+
+                    # Content-addressed check: drop the chunk if its hash doesn't match
+                    if chunk_digest(chunk) != digest:
+                        protocol.log(f"CLIENT ID = {self.id}: dropped corrupted chunk {chunk_id} from {peer_id}")
+                        continue
 
                     if not protocol.has(self.bitmap, chunk_id):
                         self.chunks[chunk_id] = chunk
