@@ -3,6 +3,7 @@ import socket
 import pickle
 import threading
 import hashlib
+from collections import deque
 
 import protocol
 from peer_details import peer_details as pd
@@ -18,14 +19,48 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         self.rtt_list: list[pd] = []
         self.chunks = {}
         self.remaining_chunks = set(range(protocol.NUM_CHUNKS))
+        # Outstanding heartbeat probes: (peer_id, sequence_number) -> send time.
         self.ping_sent = {}
+        # Keep the most recent 20 completed heartbeat outcomes per peer.
+        # True means ACK received; False means the probe timed out.
+        self.heartbeat_results = {}
+        self.heartbeat_lock = threading.Lock()
+        self.heartbeat_sequence = 0
         self.shutdown_event = threading.Event()
         self.done_event = threading.Event()
         self.server_time = -1  #TODO: check if this is needed, if not remove it 
         self.chunks_req = {}
         self.last_heard = {}
-        self.RTT_WAIT :int =2
+        self.RTT_WAIT: float = 0.5 #it was 2 before which made discovering dead pear last for 6 seconds 
         self.last_req_time = time.perf_counter()
+
+    def get_packet_loss(self, peer_id):
+        """Return the recent heartbeat loss ratio for a peer (0.0 to 1.0)."""
+        with self.heartbeat_lock:
+            results = list(self.heartbeat_results.get(peer_id, ()))
+
+        if not results:
+            return 1.0
+
+        lost = sum(1 for acknowledged in results if not acknowledged)
+        return lost / len(results)
+
+    def get_peer_score(self, peer):
+        """Lower is better: combine average RTT with recent heartbeat loss."""
+        with self.heartbeat_lock:
+            results = list(self.heartbeat_results.get(peer.id, ()))
+
+        # Do not select a peer until it has returned at least one heartbeat ACK.
+        if not results or not any(results) or peer.latest_rtt == float("inf"):
+            return float("inf")
+
+        loss_rate = sum(1 for acknowledged in results if not acknowledged) / len(results)
+
+        # A peer with 100% loss in its measured window is not selectable.
+        if loss_rate >= 1.0:
+            return float("inf")
+
+        return peer.latest_rtt / (1.0 - loss_rate)
 
     def compute_manifest_hash(self):
         missing = [i for i in range(protocol.NUM_CHUNKS) if i not in self.chunks]
@@ -81,6 +116,10 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
 
                 self.peers_list = received
                 self.id = max(self.peers_list.keys())
+                for peer_id in self.peers_list: 
+                    if peer_id != self.id: 
+                        self.last_heard[peer_id] = time.perf_counter() # this is used to track when we last heard from each peer, for RTT and liveness checks
+                self.server_time = timestamp
                 print(f"CLIENT ID = {self.id}: received a PEER LIST from SERVER! ({time.ctime(time.time())})\n{self.peers_list}")
                 break
             else:
@@ -122,11 +161,13 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 if not available_peers:
                     continue
 
-                # Select the peer with the lowest RTT
+                # Select the peer with the best combined RTT/loss score.
                 selected_peer = min(
                     available_peers,
-                    key=lambda peer: peer.latest_rtt
+                    key=self.get_peer_score
                 )
+                if self.get_peer_score(selected_peer) == float("inf"):
+                    continue
 
                 # Send chunk request
                 payload = pickle.dumps(chunk_id)
@@ -141,7 +182,14 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 self.chunks_req[chunk_id] = time.perf_counter()
 
 
-                print(f"CLIENT ID = {self.id}: sent a REQUEST to {selected_peer.id} for {chunk_id}! ({time.ctime(time.time())})\n")
+                print(
+                    f"CLIENT ID = {self.id}: sent a REQUEST to peer "
+                    f"{selected_peer.id} for chunk {chunk_id} "
+                    f"(RTT={selected_peer.latest_rtt * 1000:.2f} ms, "
+                    f"loss={self.get_packet_loss(selected_peer.id) * 100:.1f}%, "
+                    f"score={self.get_peer_score(selected_peer) * 1000:.2f} ms) "
+                    f"({time.ctime(time.time())})\n"
+                )
 
             if self.bitmap.bit_count() == protocol.NUM_CHUNKS and not self.shutdown_event.is_set():
                 print(f"CLIENT ID = {self.id}: MAP completed! ({time.ctime(time.time())})\n")
@@ -151,17 +199,70 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 self.done_event.wait(0.5) #same as time.sleep(0.5) but wont continue if the event occured
                     
     def rtt_measurement(self, client_socket):
-        while not self.shutdown_event.is_set():
-            others = [p for p in list(self.peers_list.values()) if p.id != self.id ]
-            now =time.perf_counter()
-            alive = [p for p in others if  ( now -self.last_heard.get(p.id , now))  <self.RTT_WAIT *3]
-            self.rtt_list = sorted(alive, key=lambda p: p.latest_rtt)[:4]
-            for peer in others:
+        # A probe is considered lost only after it has remained unanswered
+        # for three heartbeat intervals.
+        probe_timeout = self.RTT_WAIT * 3
 
-                self.ping_sent[peer.id] = time.perf_counter()
-                head = protocol.pack_header(1, protocol.MessageType.PEER_HEARTBEAT, 0, self.id, 0, timestamp_delta= protocol.delta(self.server_time))
-                client_socket.sendto(head, peer.address)
-            if self.shutdown_event.wait(self.RTT_WAIT):  # was 10
+        while not self.shutdown_event.is_set():
+            others = [
+                peer for peer in list(self.peers_list.values())
+                if peer.id != self.id
+            ]
+            now = time.perf_counter()
+
+            # Convert expired outstanding probes into packet-loss samples.
+            with self.heartbeat_lock:
+                expired = [
+                    key for key, sent_time in self.ping_sent.items()
+                    if now - sent_time >= probe_timeout
+                ]
+                for key in expired:
+                    self.ping_sent.pop(key, None)
+                    peer_id, _sequence = key
+                    self.heartbeat_results.setdefault(
+                        peer_id, deque(maxlen=20)
+                    ).append(False)
+
+            # Keep recently responsive peers, ranked by combined quality.
+            alive = [
+                peer for peer in others
+                if peer.id in self.last_heard
+                and now - self.last_heard[peer.id] < probe_timeout
+            ]
+            self.rtt_list = sorted(
+                alive,
+                key=self.get_peer_score
+            )[:4]
+
+            # Send a uniquely numbered heartbeat to every other peer.
+            for peer in others:
+                sequence = self.heartbeat_sequence
+                self.heartbeat_sequence = (self.heartbeat_sequence + 1) % 65536
+
+                with self.heartbeat_lock:
+                    self.ping_sent[(peer.id, sequence)] = time.perf_counter()
+
+                header = protocol.pack_header(
+                    1,
+                    protocol.MessageType.PEER_HEARTBEAT,
+                    sequence,
+                    self.id,
+                    0,
+                    timestamp_delta=protocol.delta(self.server_time)
+                )
+                try:
+                    client_socket.sendto(header, peer.address)
+                except OSError as exc:
+                    # Treat an immediate local send failure as a lost probe.
+                    with self.heartbeat_lock:
+                        self.ping_sent.pop((peer.id, sequence), None)
+                        self.heartbeat_results.setdefault(
+                            peer.id, deque(maxlen=20)
+                        ).append(False)
+                    print(f"CLIENT ID = {self.id}: heartbeat send to peer "
+                          f"{peer.id} failed: {exc}")
+
+            if self.shutdown_event.wait(self.RTT_WAIT):
                 break
 
     def bitmap_adv(self, client_socket):
@@ -198,7 +299,16 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         self.peers_list[peer_id].latest_bitmap = protocol.unpack_bitmap(payload)
 
                 case protocol.MessageType.PEER_HEARTBEAT:
-                    header = protocol.pack_header(1, protocol.MessageType.HEARTBEAT_ACK, 0, self.id, 0, protocol.delta(self.server_time))
+                    # Echo the sequence number so the sender can match this ACK
+                    # to the exact heartbeat probe.
+                    header = protocol.pack_header(
+                        1,
+                        protocol.MessageType.HEARTBEAT_ACK,
+                        sequence_number,
+                        self.id,
+                        0,
+                        timestamp_delta=protocol.delta(self.server_time)
+                    )
                     client_socket.sendto(header, address)
                     print(f"CLIENT ID = {self.id}: received a HEARTBEAT from {peer_id}! ({time.ctime(time.time())})\n")
 
@@ -216,6 +326,8 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
 
                 case protocol.MessageType.PEER_LIST:
                     peer = pickle.loads(payload)
+                    if isinstance(peer, dict): 
+                        continue  
                     if peer.id in self.peers_list:
                         self.peers_list[peer.id].done = peer.done
                         self.peers_list[peer.id].latest_bitmap = peer.latest_bitmap
@@ -223,6 +335,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                     else:
                         self.peers_list[peer.id] = peer
                         print(f"CLIENT ID = {self.id}: received a new PEER {peer.id} from SERVER! ({time.ctime(time.time())})\n")
+                    self.last_heard[peer.id] = time.perf_counter() # this is used to track when we last heard from each peer, for RTT and liveness checks
 
                 case protocol.MessageType.COMPLETE_ACK:
                     is_valid = pickle.loads(payload)
@@ -249,11 +362,31 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                     
 
                 case protocol.MessageType.HEARTBEAT_ACK:
-                    sent = self.ping_sent.get(peer_id)
+                    key = (peer_id, sequence_number)
+                    now = time.perf_counter()
+
+                    with self.heartbeat_lock:
+                        sent = self.ping_sent.pop(key, None)
+                        if sent is not None:
+                            self.heartbeat_results.setdefault(
+                                peer_id, deque(maxlen=20)
+                            ).append(True)
+
+                    # Ignore duplicate, delayed, or unmatched ACKs.
                     if sent is not None and peer_id in self.peers_list:
-                        self.peers_list[peer_id].latest_rtt = time.perf_counter() - sent # TODO for ABDO if the client doesnt reply the value wont change 
-                        self.last_heard[peer_id] = time.perf_counter()
-                        
+                        current_rtt = now - sent
+                        peer = self.peers_list[peer_id]
+
+                        # Smooth RTT to avoid ranking peers on one noisy sample.
+                        if peer.latest_rtt == float("inf"):
+                            peer.latest_rtt = current_rtt
+                        else:
+                            peer.latest_rtt = (
+                                0.7 * peer.latest_rtt + 0.3 * current_rtt
+                            )
+
+                        self.last_heard[peer_id] = now
+
                 case protocol.MessageType.LEAVE:
                     self.shutdown_event.set()
 
