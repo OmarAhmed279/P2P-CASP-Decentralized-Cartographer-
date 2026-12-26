@@ -213,3 +213,9 @@ def delta(srvr_time: int) -> int:  # made delta function take an int instead of 
     # reference. Both values are wrapped to signed 32-bit integers.
     curr_time = now_ms()
     return _wrap_i32(curr_time - srvr_time) # _wrap_i32 ensures the result fits in a signed 32-bit integer range
+
+VERBOSE = False   # True = print everything, False = quiet (for timing runs)
+
+def log(*args, **kwargs):
+    if VERBOSE:
+        print(*args, **kwargs)
