@@ -17,6 +17,10 @@ Usage (run from the project folder):
         (turn netem on first:  sudo tc qdisc add dev lo root netem loss 5%)
     python3 metrics.py --sim-loss 0.05         # simulated 5% loss, if netem isn't available
     python3 metrics.py --kill-client 2 --kill-at 0.5   # peer churn: silence client 2 at 50%
+    python3 metrics.py --client-base-port 9001 --impaired 1,2 --scenario delay
+        (clients use ports 9001-9004; slow down 9001/9002 with netem first, see README)
+    python3 metrics.py --client-base-port 9001 --impaired 1,2 --sim-delay 100 --sim-jitter 20
+        (simulated delay for the impaired clients, if netem filters aren't available)
 
 Results go to results/metrics_<scenario>_<timestamp>.csv and results/rtt_<scenario>_<timestamp>.csv,
 and a min / median / max summary is printed at the end.
@@ -24,6 +28,7 @@ and a min / median / max summary is printed at the end.
 import argparse
 import csv
 import os
+import sys
 import pickle
 import random
 import socket
@@ -48,9 +53,12 @@ SERVER_LIMIT_KBPS = 50.0
 # Packet tap: wraps socket.sendto / recvfrom for every socket in this process
 # --------------------------------------------------------------------------
 class Tap:
-    def __init__(self, server_port, sim_loss=0.0, seed=0):
+    def __init__(self, server_port, sim_loss=0.0, seed=0, delay_ports=(), sim_delay=0.0, sim_jitter=0.0):
         self.server_port = server_port
         self.sim_loss = sim_loss
+        self.delay_ports = set(delay_ports)        # local ports of clients whose link is slowed down
+        self.sim_delay = sim_delay                 # seconds, one way
+        self.sim_jitter = sim_jitter               # seconds, +/- uniform
         self.rng = random.Random(seed)
         self.lock = threading.Lock()
         self.reset()
@@ -94,6 +102,18 @@ class Tap:
         if self.sim_loss and self.rng.random() < self.sim_loss:
             return False
         return True
+
+    def delay_for(self, sock, addr):
+        """Simulated one-way delay for packets from or to an impaired client (0 = none)."""
+        if not self.sim_delay or not self.delay_ports:
+            return 0.0
+        try:
+            src_port = sock.getsockname()[1]
+        except OSError:
+            return 0.0
+        if src_port in self.delay_ports or addr[1] in self.delay_ports:
+            return max(0.0, self.sim_delay + self.rng.uniform(-self.sim_jitter, self.sim_jitter))
+        return 0.0
 
     def on_recv(self, sock, data, addr):
         sid = id(sock)
@@ -144,9 +164,23 @@ _orig_sendto = socket.socket.sendto
 _orig_recvfrom = socket.socket.recvfrom
 
 
+def _late_send(sock, data, args):
+    try:
+        _orig_sendto(sock, data, *args)
+    except OSError:
+        pass                          # socket already closed
+
+
 def _sendto(sock, data, *args):
     if TAP is not None and not TAP.on_send(sock, data, args[-1]):
         return len(data)              # dropped (simulated loss or killed client)
+    if TAP is not None:
+        delay = TAP.delay_for(sock, args[-1])
+        if delay:
+            t = threading.Timer(delay, _late_send, (sock, data, args))
+            t.daemon = True
+            t.start()
+            return len(data)
     return _orig_sendto(sock, data, *args)
 
 
@@ -183,7 +217,14 @@ def run_once(run_idx, args):
     server_thread = srv.launch_startup_thread()
     time.sleep(1.0)                                   # let the server bind its socket
 
-    clients = [client.Client("127.0.0.1", args.port) for _ in range(args.clients)]
+    if args.client_base_port:
+        try:
+            clients = [client.Client("127.0.0.1", args.port, my_port=args.client_base_port + i)
+                       for i in range(args.clients)]
+        except TypeError:
+            sys.exit("--client-base-port needs client.py's Client(ip, port, my_port=0) parameter")
+    else:
+        clients = [client.Client("127.0.0.1", args.port) for _ in range(args.clients)]
     t0 = time.perf_counter()
     threads = [c.launch_startup_thread() for c in clients]
 
@@ -215,13 +256,14 @@ def run_once(run_idx, args):
     wall = time.perf_counter() - t0
 
     # ---- collect ----
+    index_of = {c.id: i for i, c in enumerate(clients, 1)}     # assigned peer id -> client number (1..N)
     with TAP.lock:
         sid_of = {}                                    # client id -> socket id
         for sid, pid in TAP.sock_peer_id.items():
             sid_of[pid] = sid
 
         row = {"run": run_idx, "scenario": args.scenario, "hung": hung, "wall_s": round(wall, 3),
-               "killed_client": killed if killed is not None else ""}
+               "killed_client": index_of.get(killed, "") if killed is not None else ""}
 
         # completion_time_ms
         completion = {}
@@ -248,7 +290,11 @@ def run_once(run_idx, args):
         row["chunks_from_peers"] = from_peers
         row["p2p_transfer_ratio"] = round(from_peers / total_new, 4) if total_new else ""
         row["p2p_served_share"] = ";".join(
-            f"c{src}:{100 * n / from_peers:.0f}%" for src, n in sorted(served.items())) if from_peers else ""
+            f"c{index_of.get(src, src)}:{100 * n / from_peers:.0f}%"
+            for src, n in sorted(served.items(), key=lambda kv: index_of.get(kv[0], 99))) if from_peers else ""
+        if args.impaired_set:
+            fast = sum(n for src, n in served.items() if index_of.get(src) not in args.impaired_set)
+            row["unimpaired_served_pct"] = round(100 * fast / from_peers, 1) if from_peers else ""
 
         # duplicate_chunk_count
         dups = sum(TAP.dup.values())
@@ -270,7 +316,8 @@ def run_once(run_idx, args):
             me = TAP.sock_peer_id.get(sid, "?")
             mean_ms = 1000 * statistics.mean(samples)
             all_means.append(mean_ms)
-            rtt_rows.append({"run": run_idx, "scenario": args.scenario, "client": me, "peer": peer,
+            rtt_rows.append({"run": run_idx, "scenario": args.scenario,
+                             "client": index_of.get(me, me), "peer": index_of.get(peer, peer),
                              "mean_rtt_ms": round(mean_ms, 3), "samples": len(samples)})
         row["mean_rtt_ms_all_pairs"] = round(statistics.mean(all_means), 3) if all_means else ""
 
@@ -289,7 +336,7 @@ def run_once(run_idx, args):
 # --------------------------------------------------------------------------
 # Summary
 # --------------------------------------------------------------------------
-SUMMARY_COLS = ["slowest_completion_ms", "p2p_transfer_ratio", "duplicate_chunk_count", "duplicate_rate_pct",
+SUMMARY_COLS = ["slowest_completion_ms", "p2p_transfer_ratio", "unimpaired_served_pct", "duplicate_chunk_count", "duplicate_rate_pct",
                 "signaling_overhead_pct", "mean_rtt_ms_all_pairs", "server_avg_kbps", "server_peak_kbps",
                 "server_peak_kbps_incl_udp_ip"]
 
@@ -322,6 +369,12 @@ def summarize(rows, args):
     if dup:
         ok = sum(1 for d in dup if d <= 2.0)
         print(f"  duplicate rate <= 2%                    {ok}/{len(dup)} runs")
+    fast = [r["unimpaired_served_pct"] for r in rows if r.get("unimpaired_served_pct") not in ("", None)]
+    if fast:
+        ok = sum(1 for f in fast if f > 75.0)
+        print(f"  unimpaired clients serve > 75% of P2P   {ok}/{len(fast)} runs")
+    if args.kill_client:
+        print(f"  churn: remaining clients finished       {complete_runs}/{len(rows)} runs")
     print()
 
 
@@ -337,15 +390,27 @@ def main():
     ap.add_argument("--kill-client", type=int, default=0, help="1-based client to silence (peer churn)")
     ap.add_argument("--kill-at", type=float, default=0.5, help="fraction of the map before the kill")
     ap.add_argument("--timeout", type=float, default=60.0, help="seconds before a run counts as hung")
+    ap.add_argument("--client-base-port", type=int, default=0,
+                    help="give clients fixed ports base..base+N-1 (needed to delay specific clients with netem)")
+    ap.add_argument("--impaired", default="", help="comma list of delayed client numbers, e.g. 1,2")
+    ap.add_argument("--sim-delay", type=float, default=0.0, help="simulated one-way delay in ms for --impaired clients")
+    ap.add_argument("--sim-jitter", type=float, default=0.0, help="simulated jitter in ms (+/-)")
     ap.add_argument("--verbose", action="store_true", help="turn protocol.VERBOSE on")
     args = ap.parse_args()
+    args.impaired_set = {int(x) for x in args.impaired.split(",") if x.strip()}
     if args.sim_loss and args.scenario == "baseline":
         args.scenario = f"simloss{int(args.sim_loss * 100)}"
     if args.kill_client and args.scenario == "baseline":
         args.scenario = "churn"
 
     protocol.VERBOSE = args.verbose
-    TAP = Tap(args.port, args.sim_loss, args.seed)
+    delay_ports = ([args.client_base_port + i - 1 for i in args.impaired_set]
+                   if args.client_base_port else [])
+    if args.sim_delay and not delay_ports:
+        sys.exit("--sim-delay needs --client-base-port and --impaired")
+    if args.sim_delay and args.scenario == "baseline":
+        args.scenario = "simdelay"
+    TAP = Tap(args.port, args.sim_loss, args.seed, delay_ports, args.sim_delay / 1000, args.sim_jitter / 1000)
 
     os.makedirs("results", exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")

@@ -10,6 +10,23 @@ PROTO_ID = 0x67
 CHUNK_SIZE = 64
 NUM_CHUNKS = 256
 BITMAP_SIZE = (NUM_CHUNKS + 7) // 8 
+
+# CHUNK_DATA payload: [chunk_id 1 B][data 64 B][digest 8 B] = 73 bytes (struct instead of pickle)
+CHUNK_DIGEST_SIZE = 8
+CHUNK_DATA_FORMAT = f'!B{CHUNK_SIZE}s{CHUNK_DIGEST_SIZE}s'
+CHUNK_DATA_SIZE = struct.calcsize(CHUNK_DATA_FORMAT)   # 73
+
+
+def pack_chunk_data(chunk_id: int, data: bytes, digest: bytes) -> bytes:
+    """Encode a CHUNK_DATA payload: chunk ID, 64 data bytes and the 8-byte digest."""
+    return struct.pack(CHUNK_DATA_FORMAT, chunk_id, data, digest)
+
+
+def unpack_chunk_data(payload: bytes):
+    """Decode a CHUNK_DATA payload into (chunk_id, data, digest)."""
+    if len(payload) != CHUNK_DATA_SIZE:
+        raise ProtocolError(f"CHUNK_DATA must be {CHUNK_DATA_SIZE} bytes, got {len(payload)}")
+    return struct.unpack(CHUNK_DATA_FORMAT, payload)
 # Network byte order (!) keeps multi-byte fields consistent across machines.
 # Header layout, in bytes
 #   0        Protocol ID                 B  (1 byte)

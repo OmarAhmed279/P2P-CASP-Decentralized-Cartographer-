@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 import threading
 import protocol
 from peer_details import peer_details as pd
-from payload import chunk_digest, generate_synthetic_payload  
+from payload import chunk_digest, generate_synthetic_payload  #i changed this sai
 
 # The server introduces peers, seeds map chunks and checks completed maps.
 # Most chunk exchanges happen directly between clients after registration.
@@ -36,6 +36,7 @@ class Server:
                 peer = self.peers_list.get(peer_id)  
                 if peer is not None and not peer.done and now - last_seen >= self.PEER_TIMEOUT:  
                     peer.done = True  
+                    peer.latest_bitmap = 0  # its chunks are gone, so they can be seeded again
                     self.peer_last_seen.pop(peer_id, None)
                     expired.append(peer_id)  
             targets_by_peer = {peer_id: [peer.address for peer in self.peers_list.values() if peer.id != peer_id and not peer.done] for peer_id in expired} #this creates a dictionary where the keys are the expired peer IDs and the values are lists of addresses of remaining peers that are not done. This is used to notify remaining peers about the expired peers.
@@ -84,6 +85,7 @@ class Server:
         #       -> send CHUNK_DATA -> remember what was sent -> repeat
         # sent_chunks records the last send time for each peer/chunk so missing chunks can be retried. 
         sent_chunks = defaultdict(dict) # map peer_id -> chunk_id -> last_sent_time. This is used to avoid sending the same chunk to the same peer too frequently.
+        last_seed = {}  # chunk -> when it was last sent to anyone
         active_peers = []
         not_sent_for = 0
 
@@ -144,11 +146,13 @@ class Server:
 
                 # Prefer rare chunks; the per-peer retry check below decides when a missing chunk can be resent. 
                 sorted_chunks = sorted(range(protocol.NUM_CHUNKS), key=lambda x: bit_counts[x]) #sorted_chunks is a list of chunk indices sorted by their rarity across all peers. Chunks that are less common (rarer) will appear earlier in the list, making them more likely to be sent first.
+                # only seed chunks that no client has yet; the clients share the rest themselves
+                sorted_chunks = [c for c in sorted_chunks if bit_counts[c] == 0 and time.monotonic() - last_seed.get(c, -9) >= 1]
 
                 target = None
                 # Try peers with fewer chunks first. Pick a missing candidate
                 # that is missing and either new or due for retry. 
-                for peer in sorted(active_peers, key=lambda p: p.latest_bitmap.bit_count()):
+                for peer in sorted(active_peers, key=lambda p: p.latest_bitmap.bit_count(),reverse=True):
                     for chunk in sorted_chunks:
                         last_sent = sent_chunks[peer.id].get(chunk) #last_sent is the last time this chunk was sent to this peer. If it hasn't been sent before, last_sent will be None.
                         if not protocol.has(peer.latest_bitmap, chunk) and (last_sent is None or time.monotonic() - last_sent >= 1): # this checks if the peer does not have the chunk and either it has never been sent before or it has been at least 1 seconds since it was last sent to this peer.
@@ -166,19 +170,23 @@ class Server:
                 # Convert the chunk index into a byte offset in the full map.
                 # Example: chunk 3 starts at byte 3 * CHUNK_SIZE.
                 start = chunk * protocol.CHUNK_SIZE
-                chunk_bytes = self.payload[start:start + protocol.CHUNK_SIZE]  
-                digest = chunk_digest(chunk_bytes)  
-                msg = pickle.dumps((chunk, chunk_bytes, digest))  
+                chunk_bytes = self.payload[start:start + protocol.CHUNK_SIZE]  #i changed this sai
+                digest = chunk_digest(chunk_bytes)  #i changed this sai
+                msg = protocol.pack_chunk_data(chunk, chunk_bytes, digest)  # struct: 73 bytes instead of ~93 with pickle
                 header = protocol.pack_header(1, protocol.MessageType.CHUNK_DATA, 0, 0, len(msg), timestamp_delta= protocol.delta(self.server_time))
                 server_socket.sendto(header + msg, peer.address)
                 sent_chunks[peer.id][chunk] = time.monotonic() # Record the send time for this chunk to this peer so it won't be resent too quickly.
+                last_seed[chunk] = time.monotonic()
                 protocol.log(f"SERVER: sent chunk {chunk} to poorest client {peer.id}")
                 protocol.log(f"{time.time_ns() - iteration_time} nanoseconds elapsed")
                 #50kbps is 6250 byteps
                 #6250  -> 1sec
                 #payload -> ?sec
-                time.sleep((len(header + msg)+self.extra_bytes) / 6000)
-                self.extra_bytes = 0
+                # Pay for this chunk plus any control packets mainloop sent since the last chunk.
+                # Take the counter BEFORE sleeping, so bytes added during the sleep aren't lost.
+                extra = self.extra_bytes
+                self.extra_bytes -= extra
+                time.sleep((len(header + msg) + extra) / 6000)
                 
 
     def mainloop(self, server_socket):
@@ -304,4 +312,4 @@ class Server:
 if __name__ == "__main__":
     payload, manifest = generate_synthetic_payload(size_bytes=16384)  #64*64 grid, each cell is (r,g,b,a), each color needs 2^8 bits, so each cell is 32 bits or 4 bytes, 64*64 cells * 4 bytes = 16,384 bytes
     server = Server(Server.SERVER_PORT, payload, manifest)  
-    server.start_server()  
+    server.start_server()
