@@ -1,5 +1,10 @@
 import hashlib 
 
+def chunk_digest(data: bytes) -> bytes:  # Compute the SHA-256 digest of a chunk of data and return the first 8 bytes.  # Documentation for the function #i changed this sai
+    if not isinstance(data, bytes):  #i changed this sai
+        raise TypeError("chunk data must be bytes")  #i changed this sai
+    return hashlib.sha256(data).digest()[:8]  # Return the first 8 bytes of the SHA-256 digest of the input data #i changed this sai
+
 def generate_synthetic_payload(
     size_bytes: int,  # Size of the payload in bytes
     chunk_size: int = 64,  # Size of each chunk in bytes

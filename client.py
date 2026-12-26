@@ -6,6 +6,7 @@ import hashlib
 from collections import deque
 
 import protocol
+from payload import chunk_digest  #i changed this sai
 from peer_details import peer_details as pd
 import time
 
@@ -18,6 +19,8 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         self.peers_list: dict[int, pd] = {}
         self.rtt_list: list[pd] = []
         self.chunks = {}
+        self.duplicate_count = 0  #i changed this sai
+        self.valid_chunk_data_count = 0  #i changed this sai
         self.remaining_chunks = set(range(protocol.NUM_CHUNKS))
         # Outstanding heartbeat probes: (peer_id, sequence_number) -> send time.
         self.ping_sent = {}
@@ -327,15 +330,24 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                     protocol.log(f"CLIENT ID = {self.id}: received a HEARTBEAT from {peer_id}! ({time.ctime(time.time())})\n")
 
                 case protocol.MessageType.CHUNK_DATA:
-                    chunk_id, chunk = pickle.loads(payload)
-
-                    if not protocol.has(self.bitmap, chunk_id):
-                        self.chunks[chunk_id] = chunk
-                        self.bitmap = protocol.set_bit(self.bitmap, chunk_id)
-                        self.remaining_chunks.discard(chunk_id)
-                        if chunk_id in self.chunks_req.keys():
-                            self.chunks_req.pop(chunk_id)
-                        protocol.log(f"CLIENT ID = {self.id}: Received CHUNK: {chunk_id} from {peer_id if peer_id != 0 else 'SERVER'}! ({time.ctime(time.time())})\n")
+                    try:  #i changed this sai
+                        chunk_id, chunk, received_digest = pickle.loads(payload)  #i changed this sai
+                    except (pickle.UnpicklingError, EOFError, ValueError, TypeError):  #i changed this sai
+                        continue  #i changed this sai
+                    if not isinstance(chunk_id, int) or isinstance(chunk_id, bool) or not 0 <= chunk_id < protocol.NUM_CHUNKS:  #i changed this sai
+                        continue  #i changed this sai
+                    if not isinstance(chunk, bytes) or len(chunk) != protocol.CHUNK_SIZE or received_digest != chunk_digest(chunk):  #i changed this sai
+                        continue  #i changed this sai
+                    self.valid_chunk_data_count += 1  #i changed this sai
+                    if protocol.has(self.bitmap, chunk_id):  #i changed this sai
+                        self.duplicate_count += 1  #i changed this sai
+                        self.chunks_req.pop(chunk_id, None)  #i changed this sai
+                        continue  #i changed this sai
+                    self.chunks[chunk_id] = chunk  #i changed this sai
+                    self.bitmap = protocol.set_bit(self.bitmap, chunk_id)  #i changed this sai
+                    self.remaining_chunks.discard(chunk_id)  #i changed this sai
+                    self.chunks_req.pop(chunk_id, None)  #i changed this sai
+                    protocol.log(f"CLIENT ID = {self.id}: Received CHUNK: {chunk_id} from {peer_id if peer_id != 0 else 'SERVER'}! ({time.ctime(time.time())})\n")  #i changed this sai
 
 
                 case protocol.MessageType.PEER_LIST:
@@ -369,7 +381,8 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                     chunk_id = pickle.loads(payload)
                     if protocol.has(self.bitmap, chunk_id):
                         chunk = self.chunks[chunk_id]
-                        payload = pickle.dumps((chunk_id, chunk))
+                        digest = chunk_digest(chunk)  #i changed this sai
+                        payload = pickle.dumps((chunk_id, chunk, digest))  #i changed this sai
                         header = protocol.pack_header(1, protocol.MessageType.CHUNK_DATA, sequence_number,self.id, len(payload), timestamp_delta= protocol.delta(self.server_time))
                         client_socket.sendto(header + payload, address)
                     protocol.log(f"CLIENT ID = {self.id}: received a REQUEST from {peer_id} for CHUNK: {chunk_id}! ({time.ctime(time.time())})\n")
