@@ -20,10 +20,12 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
         self.remaining_chunks = set(range(protocol.NUM_CHUNKS))
         self.ping_sent = {}
         self.shutdown_event = threading.Event()
+        self.done_event = threading.Event()
         self.server_time = -1  #TODO: check if this is needed, if not remove it 
         self.chunks_req = {}
         self.last_heard = {}
         self.RTT_WAIT :int =2
+        self.last_req_time = time.perf_counter()
 
     def compute_manifest_hash(self):
         missing = [i for i in range(protocol.NUM_CHUNKS) if i not in self.chunks]
@@ -103,7 +105,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
 
     def request(self, client_socket):
         while True:             # doneTODO for ABDO : this one just for loops nonstop and it will "flood" and req all chunks again and again
-            if self.shutdown_event.wait(timeout=0.01):
+            if self.done_event.wait(timeout=0.01):
                 break
             for chunk_id in list(self.remaining_chunks): #TODO: only iterate on the remaining chunks
                 if  len(self.chunks_req) > 4 and chunk_id not in self.chunks_req:
@@ -146,7 +148,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 payload = pickle.dumps(self.compute_manifest_hash())
                 header = protocol.pack_header(1, protocol.MessageType.MAP_COMPLETE, 0, self.id, len(payload), timestamp_delta= protocol.delta(self.server_time))
                 client_socket.sendto((header + payload), (self.SERVER_IP, self.SERVER_PORT))
-                self.shutdown_event.wait(0.5) #same as time.sleep(0.5) but wont continue if the event occured
+                self.done_event.wait(0.5) #same as time.sleep(0.5) but wont continue if the event occured
                     
     def rtt_measurement(self, client_socket):
         while not self.shutdown_event.is_set():
@@ -165,6 +167,8 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
     def bitmap_adv(self, client_socket):
         server_addr = (self.SERVER_IP, self.SERVER_PORT)
         while not self.shutdown_event.is_set():
+            if self.done_event.is_set() and time.perf_counter() - self.last_req_time > 5:
+                self.shutdown_event.set()
             targets = [p.address for p in list(self.peers_list.values()) if p.id != self.id]
             targets.append(server_addr)
             msg = protocol.pack_bitmap(self.bitmap) # changed from msg = protocol.pack_bitmap(self.bitmap) to msg = protocol.pack_bitmap(self.bitmap) because the pack_bitmap function returns a bytes object, not an int
@@ -223,8 +227,9 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                 case protocol.MessageType.COMPLETE_ACK:
                     is_valid = pickle.loads(payload)
                     if is_valid:
-                        print(f"CLIENT ID = {self.id}: SERVER acknowledged MAP completion with a YES, QUITTING! ({time.ctime(time.time())})\n")
-                        self.shutdown_event.set()
+                        print(f"CLIENT ID = {self.id}: SERVER acknowledged MAP completion with a YES! ({time.ctime(time.time())})\n")
+                        self.done_event.set()
+                        self.last_req_time = time.perf_counter()
                     else:
                         print(f"CLIENT ID = {self.id}: SERVER acknowledged MAP completion with a NO, RESTARTING! ({time.ctime(time.time())})\n")
                         self.chunks.clear()
@@ -233,6 +238,7 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                         self.chunks_req.clear()
 
                 case protocol.MessageType.CHUNK_REQ:
+                    self.last_req_time = time.perf_counter()
                     chunk_id = pickle.loads(payload)
                     if protocol.has(self.bitmap, chunk_id):
                         chunk = self.chunks[chunk_id]
@@ -247,6 +253,9 @@ class Client: #TODO: check overall file again, make sure timestamps are always d
                     if sent is not None and peer_id in self.peers_list:
                         self.peers_list[peer_id].latest_rtt = time.perf_counter() - sent # TODO for ABDO if the client doesnt reply the value wont change 
                         self.last_heard[peer_id] = time.perf_counter()
+                        
+                case protocol.MessageType.LEAVE:
+                    self.shutdown_event.set()
 
 if __name__ == "__main__":
     client = Client('127.0.0.1', 8000)

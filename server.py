@@ -80,6 +80,11 @@ class Server:
                 if len(self.peers_list) > 0 and not active_peers:
                     # Once every registered peer is marked done, stop both loops.
                     print("SERVER: All clients finished! Shutting down server...")
+                    for peer in self.peers_list.values():
+                        for i in range(3):
+                            header = protocol.pack_header(1, protocol.MessageType.LEAVE, 0, 0, 0, timestamp_delta= protocol.delta(self.server_time))
+                            server_socket.sendto(header , peer.address)
+                            time.sleep(0.1)
                     self.shutdown_event.set()
                     break
 
