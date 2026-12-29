@@ -236,3 +236,13 @@ VERBOSE = False   # True = print everything, False = quiet (for timing runs)
 def log(*args, **kwargs):
     if VERBOSE:
         print(*args, **kwargs)
+        
+        
+        
+# tc qdisc show dev lo 
+# python3 metrics.py
+# python3 metrics.py --kill-client 2 --kill-at 0.5
+# python3 metrics.py --client-base-port 9001 --impaired 1,2 --sim-delay 100 --sim-jitter 20
+# sudo tc qdisc replace dev lo root netem loss 5%
+# python3 metrics.py --scenario loss5
+# sudo tc qdisc del dev lo root
